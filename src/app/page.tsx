@@ -25,6 +25,13 @@ export default function LandingPage() {
           </Link>
 
           <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/crop-guide"
+              data-testid="nav-crop-guide"
+              className="touch-target inline-flex items-center rounded-full border border-[#e3ebe4]/30 bg-white/10 px-3.5 py-2 text-xs font-bold text-[#f6f8f5] hover:bg-white/20"
+            >
+              Crop Guide &amp; QR
+            </Link>
             <LanguageVoiceBar darkSurface />
             <button
               type="button"

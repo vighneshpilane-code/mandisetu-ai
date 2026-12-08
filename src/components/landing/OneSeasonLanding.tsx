@@ -5,10 +5,11 @@ import Link from 'next/link';
 import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowRight, CheckCircle2, ShieldAlert, Sprout, X } from 'lucide-react';
+import { ArrowRight, CheckCircle2, QrCode, ShieldAlert, Sprout, X } from 'lucide-react';
 import { useApp } from '@/components/providers/AppProvider';
 import { CountUpNumber } from '@/components/shared/CountUpNumber';
 import { TiltFeatureCards } from '@/components/landing/TiltFeatureCards';
+import { CropGuideQrStudio } from '@/components/crops/CropGuideQrStudio';
 
 const WHATSAPP_NUMBER = '919876543210';
 
@@ -568,13 +569,22 @@ export function OneSeasonLanding() {
          ================================================================= */}
       <section id="our-crops" className="bg-[#e3ebe4] px-4 py-16 text-[#1d1611]">
         <div className="mx-auto max-w-7xl space-y-10">
-          <div>
-            <span className="inline-block rounded-full bg-[#6fae3d]/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#2b5012]">
-              Stage 04 • Harvest Showcase
-            </span>
-            <h2 className="mt-2 font-display text-3xl font-extrabold sm:text-4xl">
-              Seasonal Maharashtra harvests, graded &amp; ready.
-            </h2>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <span className="inline-block rounded-full bg-[#6fae3d]/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#2b5012]">
+                Stage 04 • Harvest Showcase &amp; Scannable QR Guide
+              </span>
+              <h2 className="mt-2 font-display text-3xl font-extrabold sm:text-4xl">
+                Seasonal Maharashtra harvests, graded &amp; ready.
+              </h2>
+            </div>
+            <Link
+              href="/crop-guide"
+              className="touch-target inline-flex items-center gap-2 rounded-full bg-[#4a3426] px-5 py-2.5 text-xs font-bold text-white shadow hover:brightness-110"
+            >
+              <QrCode className="h-4 w-4" />
+              Open Full Crop Guide &amp; Print QR Sheet
+            </Link>
           </div>
 
           <div className="grid gap-6 md:grid-cols-3">
@@ -644,6 +654,14 @@ export function OneSeasonLanding() {
             >
               {CALENDAR_MONTHS[activeMonth]?.info}
             </p>
+          </div>
+
+          {/* Embedded Interactive Crop Guide & Scannable QR Code System */}
+          <div
+            id="qr-crop-guide"
+            className="rounded-3xl border border-[#4a3426]/15 bg-white/80 p-6 shadow-sm"
+          >
+            <CropGuideQrStudio compactHeading />
           </div>
         </div>
       </section>

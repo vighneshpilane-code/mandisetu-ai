@@ -8,6 +8,8 @@ test.describe('MANDISETU Full User Journey & Accessibility', () => {
     await page.goto('/');
     await expect(page.getByRole('heading', { name: /MANDISETU/i })).toBeVisible();
     await expect(page.getByTestId('hero-login-cta')).toBeVisible();
+    await expect(page.getByTestId('qr-code-box')).toBeVisible();
+    await expect(page.locator('[data-testid="qr-code-box"] svg')).toBeVisible();
 
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa'])
@@ -139,6 +141,10 @@ test.describe('MANDISETU Full User Journey & Accessibility', () => {
   test('Single-file Crop Guide (/crop-guide.html) supports hash deep-link, QR modes, dark theme & passes axe', async ({
     page,
   }) => {
+    await page.goto('/crop-guide#onion');
+    await expect(page.getByRole('heading', { name: 'Onion' })).toBeVisible();
+    await expect(page.getByTestId('qr-code-box')).toBeVisible();
+
     await page.goto('/crop-guide.html#onion');
     await expect(page.getByRole('heading', { name: 'Onion' })).toBeVisible();
     await expect(page.locator('#crop-local')).toHaveText('कांदा');

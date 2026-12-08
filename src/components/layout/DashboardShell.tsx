@@ -12,6 +12,7 @@ import {
   Menu,
   Moon,
   PackageCheck,
+  QrCode,
   Sprout,
   Sun,
   Users,
@@ -30,6 +31,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const navItems = [
     { href: '/dashboard', label: t.nav.overview, icon: LayoutDashboard },
     { href: '/dashboard/prices', label: t.nav.prices, icon: BarChart3 },
+    { href: '/dashboard/crop-guide', label: 'Crop Guide & QR', icon: QrCode },
     { href: '/dashboard/calculator', label: t.nav.calculator, icon: Calculator },
     { href: '/dashboard/advisor', label: t.nav.advisor, icon: Bot },
     { href: '/dashboard/pools', label: t.nav.pools, icon: Users },
@@ -45,7 +47,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)]">
-      <header className="sticky top-0 z-40 border-b border-agri-500/20 bg-[var(--bg-primary)]/90 backdrop-blur-lg">
+      <header className="print:hidden sticky top-0 z-40 border-b border-agri-500/20 bg-[var(--bg-primary)]/90 backdrop-blur-lg">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
             <button
@@ -114,7 +116,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <aside
           className={`${
             mobileOpen ? 'block' : 'hidden'
-          } fixed inset-x-4 top-20 z-30 rounded-2xl border border-agri-500/25 bg-[var(--bg-primary)] p-4 shadow-2xl lg:static lg:block lg:w-64 lg:shrink-0 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}
+          } print:hidden fixed inset-x-4 top-20 z-30 rounded-2xl border border-agri-500/25 bg-[var(--bg-primary)] p-4 shadow-2xl lg:static lg:block lg:w-64 lg:shrink-0 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}
         >
           {user && (
             <div className="glass-card mb-4 rounded-2xl p-4">
