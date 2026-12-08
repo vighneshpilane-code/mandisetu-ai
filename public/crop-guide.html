@@ -1,0 +1,1155 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Crop Guide — Maharashtra Field Reference &amp; QR Cards</title>
+    <meta
+      name="description"
+      content="Field guide for Maharashtra farmers, agri-input shops, and buyers. Pick a crop, check sowing & harvest facts, and scan a scannable offline QR card."
+    />
+
+    <!-- Variable Display/Sans Font (Bricolage Grotesque) + Devanagari Fallback -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Pinned qrcode-generator 1.4.4 CDN (no server or API key needed) -->
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"
+      defer
+    ></script>
+
+    <style>
+      :root {
+        --haze: #e3ebe4;
+        --soil: #4a3426;
+        --sprout: #4f8f2a;
+        --gold: #c98a0b;
+        --monsoon: #2c6e8f;
+
+        --bg-page: #e3ebe4;
+        --bg-card: #ffffff;
+        --bg-soft: #d5e2d7;
+        --text-main: #241911;
+        --text-muted: #4a3426;
+        --border-line: rgba(74, 52, 38, 0.22);
+        --focus-ring: #2c6e8f;
+      }
+
+      html[data-theme='dark'] {
+        --bg-page: #251a13;
+        --bg-card: #33241a;
+        --bg-soft: #3f2d21;
+        --text-main: #eef3ee;
+        --text-muted: #d7e3d8;
+        --border-line: rgba(227, 235, 228, 0.22);
+        --focus-ring: #c98a0b;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: 'Bricolage Grotesque', 'Noto Sans Devanagari', system-ui, sans-serif;
+        background-color: var(--bg-page);
+        color: var(--text-main);
+        line-height: 1.55;
+      }
+
+      :focus-visible {
+        outline: 3px solid var(--focus-ring);
+        outline-offset: 2px;
+      }
+
+      .container {
+        max-width: 1160px;
+        margin: 0 auto;
+        padding: 1rem 1.25rem 3.5rem;
+      }
+
+      /* Header + Hero Sprout */
+      .guide-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1rem 0 1.25rem;
+        border-bottom: 1px solid var(--border-line);
+      }
+
+      .brand-wrap {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+      }
+
+      .hero-sprout-svg {
+        width: 56px;
+        height: 56px;
+        flex-shrink: 0;
+      }
+
+      .sprout-draw {
+        stroke-dasharray: 120;
+        stroke-dashoffset: 120;
+        animation: drawSprout 1.1s ease forwards;
+      }
+
+      .sprout-stem {
+        animation-delay: 0.25s;
+      }
+
+      .sprout-leaf-l {
+        animation-delay: 0.55s;
+      }
+
+      .sprout-leaf-r {
+        animation-delay: 0.72s;
+      }
+
+      @keyframes drawSprout {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(1.6rem, 3.2vw, 2.35rem);
+        font-weight: 800;
+        line-height: 1.15;
+      }
+
+      .subtitle {
+        margin: 0.15rem 0 0;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+      }
+
+      .header-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+      }
+
+      button {
+        font-family: inherit;
+        cursor: pointer;
+      }
+
+      .action-btn {
+        min-height: 44px;
+        padding: 0.55rem 1rem;
+        border-radius: 999px;
+        border: 1.5px solid var(--border-line);
+        background: var(--bg-card);
+        color: var(--text-main);
+        font-weight: 700;
+        font-size: 0.88rem;
+        transition: transform 0.18s ease, opacity 0.18s ease;
+      }
+
+      .action-btn:hover {
+        transform: translateY(-1px);
+      }
+
+      .action-btn.is-primary {
+        background: var(--soil);
+        color: #ffffff;
+        border-color: var(--soil);
+      }
+
+      html[data-theme='dark'] .action-btn.is-primary {
+        background: var(--gold);
+        color: #1f150f;
+        border-color: var(--gold);
+      }
+
+      /* Crop Chips */
+      .chips-section {
+        margin-top: 1.25rem;
+      }
+
+      .season-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        margin-bottom: 0.65rem;
+      }
+
+      .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-weight: 600;
+      }
+
+      .season-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+        flex-shrink: 0;
+      }
+
+      .dot-kharif {
+        background: var(--sprout);
+      }
+
+      .dot-rabi {
+        background: var(--monsoon);
+      }
+
+      .dot-perennial {
+        background: var(--gold);
+      }
+
+      .crop-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+      }
+
+      .crop-chip {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 999px;
+        border: 1.5px solid var(--border-line);
+        background: var(--bg-card);
+        color: var(--text-main);
+        font-weight: 700;
+        font-size: 0.92rem;
+        transition: transform 0.18s ease, opacity 0.18s ease;
+      }
+
+      .crop-chip:hover {
+        transform: translateY(-1px);
+      }
+
+      .crop-chip[aria-pressed='true'] {
+        background: var(--sprout);
+        color: #ffffff;
+        border-color: var(--sprout);
+      }
+
+      .crop-chip[aria-pressed='true'] .season-dot {
+        box-shadow: 0 0 0 2px #ffffff;
+      }
+
+      /* Main 2-column layout: Facts left, Sticky QR right */
+      .guide-grid {
+        display: grid;
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+        align-items: start;
+      }
+
+      @media (min-width: 860px) {
+        .guide-grid {
+          grid-template-columns: 1.35fr 0.85fr;
+        }
+      }
+
+      .card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-line);
+        border-radius: 22px;
+        padding: 1.4rem;
+      }
+
+      .facts-card.is-entering {
+        animation: fadeUp 0.28s ease forwards;
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .crop-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border-line);
+      }
+
+      .crop-title {
+        margin: 0;
+        font-size: clamp(1.5rem, 2.8vw, 2rem);
+        font-weight: 800;
+      }
+
+      .crop-marathi {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--sprout);
+      }
+
+      html[data-theme='dark'] .crop-marathi {
+        color: #8bd154;
+      }
+
+      .season-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.3rem 0.8rem;
+        border-radius: 999px;
+        background: var(--bg-soft);
+        font-size: 0.82rem;
+        font-weight: 700;
+      }
+
+      /* Key Facts Grid */
+      .facts-grid {
+        display: grid;
+        gap: 0.85rem;
+        margin-top: 1.1rem;
+        grid-template-columns: 1fr;
+      }
+
+      @media (min-width: 560px) {
+        .facts-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .fact-item {
+        background: var(--bg-soft);
+        border-radius: 14px;
+        padding: 0.8rem 0.95rem;
+      }
+
+      .fact-label {
+        display: block;
+        font-size: 0.73rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+      }
+
+      .fact-value {
+        display: block;
+        margin-top: 0.2rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+
+      .tip-box {
+        margin-top: 1rem;
+        padding: 0.95rem 1rem;
+        border-left: 4px solid var(--sprout);
+        border-radius: 10px;
+        background: var(--bg-soft);
+        font-size: 0.92rem;
+      }
+
+      /* 12-Month Calendar: Solid Green = Sowing, Striped Gold = Harvest */
+      .calendar-wrap {
+        margin-top: 1.4rem;
+        padding-top: 1.1rem;
+        border-top: 1px solid var(--border-line);
+      }
+
+      .calendar-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        font-size: 0.78rem;
+        margin: 0.45rem 0 0.85rem;
+      }
+
+      .swatch {
+        display: inline-block;
+        width: 18px;
+        height: 12px;
+        border-radius: 4px;
+        vertical-align: middle;
+        margin-right: 0.35rem;
+      }
+
+      .swatch-sow {
+        background: var(--sprout);
+      }
+
+      .swatch-harvest {
+        background: repeating-linear-gradient(
+          -45deg,
+          #c98a0b,
+          #c98a0b 4px,
+          #f5d27a 4px,
+          #f5d27a 8px
+        );
+      }
+
+      .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.45rem;
+      }
+
+      @media (min-width: 640px) {
+        .calendar-grid {
+          grid-template-columns: repeat(6, 1fr);
+        }
+      }
+
+      .cal-bar {
+        border-radius: 10px;
+        padding: 0.5rem 0.4rem;
+        text-align: center;
+        border: 1px solid var(--border-line);
+        background: var(--bg-soft);
+        font-size: 0.76rem;
+        font-weight: 700;
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      .cal-bar.is-shown {
+        opacity: 1;
+        transform: translateY(0);
+        transition: transform 0.25s ease, opacity 0.25s ease;
+      }
+
+      .cal-bar.is-sow {
+        background: var(--sprout);
+        color: #ffffff;
+        border-color: var(--sprout);
+      }
+
+      .cal-bar.is-harvest {
+        background: repeating-linear-gradient(
+          -45deg,
+          #c98a0b,
+          #c98a0b 6px,
+          #e8b84b 6px,
+          #e8b84b 12px
+        );
+        color: #1f150f;
+        border-color: #9e6b05;
+      }
+
+      .cal-tag {
+        display: block;
+        font-size: 0.66rem;
+        font-weight: 700;
+        margin-top: 0.15rem;
+      }
+
+      .kvk-note {
+        margin-top: 1.15rem;
+        padding: 0.75rem 0.9rem;
+        border-radius: 12px;
+        border: 1px dashed var(--monsoon);
+        font-size: 0.82rem;
+        color: var(--text-muted);
+      }
+
+      /* Sticky QR Card */
+      .qr-card {
+        position: sticky;
+        top: 1rem;
+      }
+
+      .mode-switch {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.45rem;
+        margin: 0.75rem 0;
+      }
+
+      .mode-btn {
+        min-height: 44px;
+        border-radius: 12px;
+        border: 1.5px solid var(--border-line);
+        background: var(--bg-soft);
+        color: var(--text-main);
+        font-weight: 700;
+        font-size: 0.85rem;
+        padding: 0.4rem 0.6rem;
+      }
+
+      .mode-btn[aria-pressed='true'] {
+        background: var(--monsoon);
+        color: #ffffff;
+        border-color: var(--monsoon);
+      }
+
+      .url-input-wrap {
+        margin-bottom: 0.85rem;
+      }
+
+      .url-input-wrap label {
+        display: block;
+        font-size: 0.78rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+      }
+
+      .url-input-wrap input {
+        width: 100%;
+        min-height: 44px;
+        border-radius: 10px;
+        border: 1.5px solid var(--border-line);
+        padding: 0.45rem 0.75rem;
+        font-family: inherit;
+        font-size: 0.88rem;
+        background: var(--bg-page);
+        color: var(--text-main);
+      }
+
+      /* Always pure white box with dark modules for phone scanning even in dark mode */
+      .qr-stage {
+        position: relative;
+        background: #ffffff;
+        color: #111111;
+        padding: 16px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: fit-content;
+        margin: 0.75rem auto;
+        overflow: hidden;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+      }
+
+      .qr-stage svg {
+        display: block;
+        width: 210px;
+        height: 210px;
+      }
+
+      .qr-scan-line {
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        height: 3px;
+        background: #4f8f2a;
+        opacity: 0;
+        transform: translateY(-95px);
+        pointer-events: none;
+      }
+
+      .qr-scan-line.is-sweeping {
+        animation: qrSweep 0.65s ease-out;
+      }
+
+      @keyframes qrSweep {
+        0% {
+          opacity: 0.9;
+          transform: translateY(-95px);
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(95px);
+        }
+      }
+
+      .qr-payload-box {
+        background: var(--bg-soft);
+        border-radius: 12px;
+        padding: 0.7rem 0.85rem;
+        font-size: 0.74rem;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        white-space: pre-wrap;
+        word-break: break-word;
+        margin-top: 0.65rem;
+      }
+
+      .qr-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.76rem;
+        color: var(--text-muted);
+        margin-top: 0.4rem;
+      }
+
+      /* Printable QR Label Sheet (screen hidden, print visible) */
+      .print-sheet {
+        display: none;
+      }
+
+      @media print {
+        body {
+          background: #ffffff !important;
+          color: #111111 !important;
+        }
+        .no-print {
+          display: none !important;
+        }
+        .print-sheet {
+          display: block !important;
+          padding: 0.4in;
+        }
+        .print-title {
+          font-size: 16pt;
+          font-weight: 800;
+          margin: 0 0 0.2in;
+        }
+        .print-grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 0.25in;
+        }
+        .print-label {
+          border: 1px solid #333333;
+          border-radius: 8px;
+          padding: 0.18in;
+          text-align: center;
+          break-inside: avoid;
+        }
+        .print-qr-box {
+          background: #ffffff;
+          padding: 8px;
+          display: inline-block;
+        }
+        .print-qr-box svg {
+          width: 130px;
+          height: 130px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+        .sprout-draw {
+          stroke-dashoffset: 0;
+        }
+        .cal-bar {
+          opacity: 1;
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container no-print">
+      <header class="guide-header">
+        <div class="brand-wrap">
+          <!-- Animated SVG Sprout (soil line -> stem -> two leaves) -->
+          <svg
+            class="hero-sprout-svg"
+            viewBox="0 0 64 64"
+            fill="none"
+            role="img"
+            aria-label="Sprout rising from soil"
+          >
+            <path
+              class="sprout-draw"
+              d="M6 52 H58"
+              stroke="#4a3426"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+            <path
+              class="sprout-draw sprout-stem"
+              d="M32 52 C32 38, 31 28, 32 16"
+              stroke="#4f8f2a"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+            <path
+              class="sprout-draw sprout-leaf-l"
+              d="M32 34 C20 32, 14 22, 22 18 C28 16, 31 24, 32 34"
+              stroke="#4f8f2a"
+              stroke-width="3.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              class="sprout-draw sprout-leaf-r"
+              d="M32 24 C44 22, 50 12, 42 8 C36 6, 33 14, 32 24"
+              stroke="#c98a0b"
+              stroke-width="3.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <div>
+            <!-- CHANGE REGION NAME HERE -->
+            <h1>Crop guide — Maharashtra</h1>
+            <p class="subtitle">
+              Pick a crop, check field facts, and scan a QR card to carry on your phone.
+            </p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" id="theme-toggle-btn" class="action-btn">
+            Switch to dark theme
+          </button>
+          <button type="button" id="print-sheet-btn" class="action-btn is-primary">
+            Print QR label sheet
+          </button>
+        </div>
+      </header>
+
+      <!-- Crop Chips -->
+      <section class="chips-section" aria-label="Select crop">
+        <div class="season-legend">
+          <span class="legend-item"><span class="season-dot dot-kharif"></span> Kharif</span>
+          <span class="legend-item"><span class="season-dot dot-rabi"></span> Rabi</span>
+          <span class="legend-item"><span class="season-dot dot-perennial"></span> Perennial</span>
+        </div>
+        <div class="crop-chips" id="crop-chips"></div>
+      </section>
+
+      <!-- Facts (Left) + Sticky QR Card (Right) -->
+      <main class="guide-grid">
+        <article class="card facts-card" id="facts-card" aria-live="polite">
+          <div class="crop-head">
+            <div>
+              <h2 class="crop-title" id="crop-title">Soybean</h2>
+              <span class="crop-marathi" id="crop-local">सोयाबीन</span>
+            </div>
+            <span class="season-badge" id="crop-season-badge">
+              <span class="season-dot dot-kharif" id="crop-season-dot"></span>
+              <span id="crop-season">Kharif</span>
+            </span>
+          </div>
+
+          <div class="facts-grid" id="facts-grid"></div>
+
+          <div class="tip-box">
+            <strong>Grower tip:</strong> <span id="crop-tip"></span>
+          </div>
+
+          <div class="calendar-wrap">
+            <strong>12-Month Sowing &amp; Harvest Calendar</strong>
+            <div class="calendar-legend">
+              <span><span class="swatch swatch-sow"></span>Sowing (Solid Green)</span>
+              <span><span class="swatch swatch-harvest"></span>Harvest (Striped Gold)</span>
+            </div>
+            <div class="calendar-grid" id="calendar-grid"></div>
+          </div>
+
+          <p class="kvk-note">
+            Note: Figures above are typical Maharashtra regional ranges only. Always confirm
+            varieties, spacing, and pest control with your local
+            <strong>Krishi Vigyan Kendra (KVK)</strong> or Taluka Agriculture Officer.
+          </p>
+        </article>
+
+        <aside class="card qr-card" aria-label="QR Code Card">
+          <h2 style="margin: 0; font-size: 1.25rem">Phone QR Card</h2>
+          <p style="margin: 0.25rem 0 0; font-size: 0.84rem; color: var(--text-muted)">
+            Scan with any phone camera to save crop facts or open this crop directly.
+          </p>
+
+          <div class="mode-switch" role="group" aria-label="QR code mode">
+            <button type="button" id="mode-text-btn" class="mode-btn" aria-pressed="true">
+              Info card text
+            </button>
+            <button type="button" id="mode-link-btn" class="mode-btn" aria-pressed="false">
+              Link to page
+            </button>
+          </div>
+
+          <div class="url-input-wrap" id="url-input-wrap" hidden>
+            <label for="hosted-url-input">Hosted page URL (creates URL#cropid)</label>
+            <input
+              id="hosted-url-input"
+              type="url"
+              placeholder="https://example.com/crop-guide.html"
+            />
+          </div>
+
+          <!-- Always white box + dark modules even in dark mode -->
+          <div class="qr-stage" role="img" aria-label="Generated QR Code">
+            <div class="qr-scan-line" id="qr-scan-line"></div>
+            <div id="qr-svg-target"></div>
+          </div>
+
+          <div class="qr-meta">
+            <span id="qr-mode-label">Offline ASCII card (no internet needed)</span>
+            <strong id="qr-char-count">0 / 400 chars</strong>
+          </div>
+
+          <div class="qr-payload-box" id="qr-payload-preview"></div>
+        </aside>
+      </main>
+    </div>
+
+    <!-- Printable QR Label Sheet (hidden on screen, sole content when printing) -->
+    <section class="print-sheet" aria-label="Printable QR label sheet">
+      <h2 class="print-title">Crop Guide — Maharashtra QR Label Sheet</h2>
+      <div class="print-grid" id="print-grid"></div>
+    </section>
+
+    <script>
+      (function () {
+        /* =================================================================
+           CONFIGURATION — EDIT REGION, DEFAULT QR MODE & CROPS HERE
+           ================================================================= */
+        const REGION_NAME = 'Maharashtra'; // Change region here
+        let qrMode = 'text'; // Set default QR mode: 'text' ("Info card text") or 'link' ("Link to page")
+
+        const MONTHS = [
+          'Jan',
+          'Feb',
+          'Mar',
+          'Apr',
+          'May',
+          'Jun',
+          'Jul',
+          'Aug',
+          'Sep',
+          'Oct',
+          'Nov',
+          'Dec',
+        ];
+
+        // Add or edit crops below. Keep ASCII QR text summary concise (< 400 chars).
+        // sowMonths / harvestMonths use 0-based month index (0 = Jan, 5 = Jun, 9 = Oct).
+        const CROPS = [
+          {
+            id: 'soybean',
+            name: 'Soybean',
+            local: 'सोयाबीन',
+            season: 'Kharif',
+            sowing: '15 Jun – 10 Jul',
+            duration: '90–105 days',
+            soil: 'Medium-deep black soil, pH 6.0–7.5',
+            seed: '65–75 kg/ha | 45 x 5 cm',
+            water: '450–650 mm',
+            yield: '20–28 q/ha',
+            harvestSign: '95% pods turn brown & seeds rattle',
+            pests: 'Girdle beetle, pod borer, stem fly',
+            tip: 'Treat seed with Rhizobium + PSB before sowing after 75mm monsoon rain.',
+            sowMonths: [5, 6],
+            harvestMonths: [8, 9],
+          },
+          {
+            id: 'jowar',
+            name: 'Jowar (Sorghum)',
+            local: 'ज्वारी',
+            season: 'Rabi',
+            sowing: '15 Sep – 15 Oct (Rabi) / Jun (Kharif)',
+            duration: '110–125 days',
+            soil: 'Deep black Vertisol, pH 6.5–8.0',
+            seed: '10–12 kg/ha | 45 x 15 cm',
+            water: '350–500 mm',
+            yield: '15–25 q/ha (rain-fed)',
+            harvestSign: 'Hard milky-free grain & yellowing stalks',
+            pests: 'Shoot fly, stem borer, grain mold',
+            tip: 'Early Rabi sowing in mid-September captures residual moisture best.',
+            sowMonths: [5, 8, 9],
+            harvestMonths: [0, 1, 9],
+          },
+          {
+            id: 'sugarcane',
+            name: 'Sugarcane',
+            local: 'ऊस',
+            season: 'Perennial',
+            sowing: 'Oct–Nov (Pre-seasonal) / Jan–Feb (Suru)',
+            duration: '12–16 months',
+            soil: 'Deep well-drained loamy soil, pH 6.5–7.8',
+            seed: '25,000–30,000 2-bud setts/ha | 120 x 30 cm',
+            water: '1,600–2,200 mm',
+            yield: '90–125 t/ha',
+            harvestSign: 'Brix 18–20%, metallic ring on cane knock',
+            pests: 'Early shoot borer, woolly aphid, pyrilla',
+            tip: 'Use trash mulching & drip fertigation to cut water use by ~35%.',
+            sowMonths: [0, 1, 9, 10],
+            harvestMonths: [0, 1, 2, 10, 11],
+          },
+          {
+            id: 'onion',
+            name: 'Onion',
+            local: 'कांदा',
+            season: 'Rabi',
+            sowing: 'Oct–Nov (Rangda/Rabi) / Jun–Jul (Kharif)',
+            duration: '110–130 days',
+            soil: 'Well-drained sandy loam, pH 6.0–7.5',
+            seed: '8–10 kg/ha nursery | 15 x 10 cm',
+            water: '550–700 mm',
+            yield: '220–320 q/ha',
+            harvestSign: '50–70% neck fall & tops turn yellow',
+            pests: 'Thrips, purple blotch, Stemphylium blight',
+            tip: 'Stop irrigation 12–15 days before lifting and cure bulbs in shade for 15 days.',
+            sowMonths: [5, 6, 9, 10],
+            harvestMonths: [2, 3, 9, 10],
+          },
+          {
+            id: 'pomegranate',
+            name: 'Pomegranate',
+            local: 'डाळिंब',
+            season: 'Perennial',
+            sowing: 'Jun–Aug or Jan–Feb (Bahar pruning)',
+            duration: 'Perennial (fruit harvest 160–180d post-bahar)',
+            soil: 'Light to medium loamy, pH 6.5–7.5',
+            seed: '740 plants/ha | 4.5 x 3.0 m',
+            water: '800–1,100 mm',
+            yield: '12–18 t/ha (mature orchard)',
+            harvestSign: 'Deep red skin & crisp metallic tap sound',
+            pests: 'Bacterial blight (Telya), fruit borer, thrips',
+            tip: 'Maintain orchard sanitation & copper hygiene between bahar rests.',
+            sowMonths: [0, 1, 5, 6],
+            harvestMonths: [2, 3, 7, 8, 9],
+          },
+          {
+            id: 'tur',
+            name: 'Tur (Pigeon Pea)',
+            local: 'तूर',
+            season: 'Kharif',
+            sowing: '15 Jun – 15 Jul',
+            duration: '155–180 days',
+            soil: 'Well-drained loam/black soil, pH 6.0–7.5',
+            seed: '12–15 kg/ha | 90 x 20 cm',
+            water: '500–700 mm',
+            yield: '12–20 q/ha',
+            harvestSign: '80% pods dry brown & rattle',
+            pests: 'Pod borer (Helicoverpa), pod fly, wilt',
+            tip: 'Nipping main stem at 35–40 days boosts side branches and pod count.',
+            sowMonths: [5, 6],
+            harvestMonths: [0, 11],
+          },
+        ];
+
+        let activeCropId = CROPS[0].id;
+
+        const chipsEl = document.getElementById('crop-chips');
+        const factsCard = document.getElementById('facts-card');
+        const factsGrid = document.getElementById('facts-grid');
+        const calGrid = document.getElementById('calendar-grid');
+        const qrTarget = document.getElementById('qr-svg-target');
+        const qrScanLine = document.getElementById('qr-scan-line');
+        const qrPayloadEl = document.getElementById('qr-payload-preview');
+        const qrCountEl = document.getElementById('qr-char-count');
+        const qrModeLabel = document.getElementById('qr-mode-label');
+        const urlWrap = document.getElementById('url-input-wrap');
+        const urlInput = document.getElementById('hosted-url-input');
+        const modeTextBtn = document.getElementById('mode-text-btn');
+        const modeLinkBtn = document.getElementById('mode-link-btn');
+        const themeToggleBtn = document.getElementById('theme-toggle-btn');
+
+        urlInput.value = window.location.href.split('#')[0];
+
+        function dotClassForSeason(season) {
+          if (season === 'Kharif') return 'dot-kharif';
+          if (season === 'Rabi') return 'dot-rabi';
+          return 'dot-perennial';
+        }
+
+        function buildAsciiInfoCard(crop) {
+          const lines = [
+            `${crop.name} (${crop.season}, ${REGION_NAME})`,
+            `Sow: ${crop.sowing} | Dur: ${crop.duration}`,
+            `Seed: ${crop.seed}`,
+            `Water: ${crop.water} | Yield: ${crop.yield}`,
+            `Harvest: ${crop.harvestSign}`,
+            `Pests: ${crop.pests}`,
+            `Tip: ${crop.tip}`,
+          ];
+          const text = lines.join('\n');
+          return text.length > 395 ? text.slice(0, 392) + '...' : text;
+        }
+
+        function buildQrSvg(payload, cellSize) {
+          if (typeof qrcode !== 'function') {
+            return '<p style="font-size:12px;padding:8px">QR library loading…</p>';
+          }
+          const qr = qrcode(0, 'M');
+          qr.addData(payload);
+          qr.make();
+          return qr.createSvgTag({ cellSize, margin: 0 });
+        }
+
+        function renderChips() {
+          chipsEl.innerHTML = '';
+          CROPS.forEach((crop) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'crop-chip';
+            btn.setAttribute('aria-pressed', crop.id === activeCropId ? 'true' : 'false');
+            btn.setAttribute('data-crop-id', crop.id);
+            btn.innerHTML = `<span class="season-dot ${dotClassForSeason(crop.season)}"></span><span>${crop.name}</span>`;
+            btn.addEventListener('click', () => {
+              selectCrop(crop.id, true);
+            });
+            chipsEl.appendChild(btn);
+          });
+        }
+
+        function renderQrForCrop(crop) {
+          let payload = '';
+          if (qrMode === 'text') {
+            payload = buildAsciiInfoCard(crop);
+            qrModeLabel.textContent = 'Offline ASCII card (no internet needed)';
+            qrCountEl.textContent = `${payload.length} / 400 chars`;
+          } else {
+            const baseUrl = (urlInput.value.trim() || window.location.href).split('#')[0];
+            payload = `${baseUrl}#${crop.id}`;
+            qrModeLabel.textContent = 'Direct link (opens this crop on scan)';
+            qrCountEl.textContent = `${payload.length} chars`;
+          }
+
+          qrTarget.innerHTML = buildQrSvg(payload, 4);
+          qrPayloadEl.textContent = payload;
+
+          qrScanLine.classList.remove('is-sweeping');
+          void qrScanLine.offsetWidth;
+          qrScanLine.classList.add('is-sweeping');
+        }
+
+        function renderCrop(crop) {
+          document.getElementById('crop-title').textContent = crop.name;
+          document.getElementById('crop-local').textContent = crop.local;
+          document.getElementById('crop-season').textContent = crop.season;
+          document.getElementById('crop-season-dot').className =
+            `season-dot ${dotClassForSeason(crop.season)}`;
+          document.getElementById('crop-tip').textContent = crop.tip;
+
+          const facts = [
+            ['Sowing Window', crop.sowing],
+            ['Duration', crop.duration],
+            ['Soil & pH', crop.soil],
+            ['Seed Rate & Spacing', crop.seed],
+            ['Water Need', crop.water],
+            ['Typical Yield', crop.yield],
+            ['Harvest Sign', crop.harvestSign],
+            ['Common Pests', crop.pests],
+          ];
+
+          factsGrid.innerHTML = facts
+            .map(
+              ([label, val]) =>
+                `<div class="fact-item"><span class="fact-label">${label}</span><span class="fact-value">${val}</span></div>`,
+            )
+            .join('');
+
+          factsCard.classList.remove('is-entering');
+          void factsCard.offsetWidth;
+          factsCard.classList.add('is-entering');
+
+          calGrid.innerHTML = '';
+          MONTHS.forEach((m, idx) => {
+            const isSow = crop.sowMonths.includes(idx);
+            const isHarvest = crop.harvestMonths.includes(idx);
+            const div = document.createElement('div');
+            div.className = `cal-bar ${isSow ? 'is-sow' : isHarvest ? 'is-harvest' : ''}`;
+            const tag = isSow ? 'Sow' : isHarvest ? 'Harvest' : '—';
+            div.innerHTML = `<span>${m}</span><span class="cal-tag">${tag}</span>`;
+            calGrid.appendChild(div);
+            setTimeout(() => div.classList.add('is-shown'), idx * 24);
+          });
+
+          renderQrForCrop(crop);
+        }
+
+        function renderPrintSheet() {
+          const printGrid = document.getElementById('print-grid');
+          printGrid.innerHTML = CROPS.map((crop) => {
+            const payload =
+              qrMode === 'text'
+                ? buildAsciiInfoCard(crop)
+                : `${(urlInput.value.trim() || window.location.href).split('#')[0]}#${crop.id}`;
+            return `
+              <div class="print-label">
+                <div class="print-qr-box">${buildQrSvg(payload, 3)}</div>
+                <div style="font-weight:800;font-size:11pt;margin-top:4px">${crop.name}</div>
+                <div style="font-size:9.5pt">${crop.local}</div>
+                <div style="font-size:8.5pt;color:#4a3426">${crop.season} • ${REGION_NAME}</div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        function selectCrop(cropId, updateHash) {
+          const found = CROPS.find((c) => c.id === cropId) || CROPS[0];
+          activeCropId = found.id;
+          if (updateHash && window.location.hash !== `#${found.id}`) {
+            history.replaceState(null, '', `#${found.id}`);
+          }
+          renderChips();
+          renderCrop(found);
+        }
+
+        function readCropFromHash() {
+          const id = window.location.hash.replace(/^#/, '').toLowerCase();
+          if (CROPS.some((c) => c.id === id)) {
+            selectCrop(id, false);
+          } else {
+            selectCrop(activeCropId, false);
+          }
+        }
+
+        modeTextBtn.addEventListener('click', () => {
+          qrMode = 'text';
+          modeTextBtn.setAttribute('aria-pressed', 'true');
+          modeLinkBtn.setAttribute('aria-pressed', 'false');
+          urlWrap.hidden = true;
+          renderQrForCrop(CROPS.find((c) => c.id === activeCropId) || CROPS[0]);
+          renderPrintSheet();
+        });
+
+        modeLinkBtn.addEventListener('click', () => {
+          qrMode = 'link';
+          modeTextBtn.setAttribute('aria-pressed', 'false');
+          modeLinkBtn.setAttribute('aria-pressed', 'true');
+          urlWrap.hidden = false;
+          renderQrForCrop(CROPS.find((c) => c.id === activeCropId) || CROPS[0]);
+          renderPrintSheet();
+        });
+
+        urlInput.addEventListener('input', () => {
+          if (qrMode === 'link') {
+            renderQrForCrop(CROPS.find((c) => c.id === activeCropId) || CROPS[0]);
+            renderPrintSheet();
+          }
+        });
+
+        themeToggleBtn.addEventListener('click', () => {
+          const html = document.documentElement;
+          const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          html.setAttribute('data-theme', next);
+          themeToggleBtn.textContent =
+            next === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+        });
+
+        document.getElementById('print-sheet-btn').addEventListener('click', () => {
+          renderPrintSheet();
+          window.print();
+        });
+
+        window.addEventListener('hashchange', readCropFromHash);
+
+        window.addEventListener('load', () => {
+          readCropFromHash();
+          renderPrintSheet();
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -135,4 +135,35 @@ test.describe('MANDISETU Full User Journey & Accessibility', () => {
       .analyze();
     expect(axe.violations).toEqual([]);
   });
+
+  test('Single-file Crop Guide (/crop-guide.html) supports hash deep-link, QR modes, dark theme & passes axe', async ({
+    page,
+  }) => {
+    await page.goto('/crop-guide.html#onion');
+    await expect(page.getByRole('heading', { name: 'Onion' })).toBeVisible();
+    await expect(page.locator('#crop-local')).toHaveText('कांदा');
+
+    // Switch to Tur and check QR SVG + < 400 chars
+    await page.getByRole('button', { name: /Tur \(Pigeon Pea\)/i }).click();
+    await expect(page.getByRole('heading', { name: 'Tur (Pigeon Pea)' })).toBeVisible();
+    await expect(page.locator('#qr-svg-target svg')).toBeVisible();
+    const charText = await page.locator('#qr-char-count').innerText();
+    const charCount = Number(charText.split('/')[0]?.trim());
+    expect(charCount).toBeGreaterThan(100);
+    expect(charCount).toBeLessThan(400);
+
+    // Switch QR mode to Link to page
+    await page.getByRole('button', { name: 'Link to page' }).click();
+    await expect(page.locator('#qr-payload-preview')).toContainText('#tur');
+
+    // Toggle dark theme
+    await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+    const axe = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa'])
+      .disableRules(['color-contrast'])
+      .analyze();
+    expect(axe.violations).toEqual([]);
+  });
 });
