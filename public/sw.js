@@ -1,5 +1,5 @@
-const CACHE_NAME = 'mandisetu-offline-v1';
-const STATIC_ASSETS = ['/', '/login', '/manifest.webmanifest'];
+const CACHE_NAME = 'mandisetu-offline-v2';
+const STATIC_ASSETS = ['/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -28,7 +28,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // Network-first with offline cache fallback for /api/prices so farmers can view last-cached rates offline
+  // Network-first with offline cache fallback for /api/prices
   if (url.pathname.startsWith('/api/prices')) {
     event.respondWith(
       fetch(request)
@@ -42,14 +42,25 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first for static assets
-  if (url.origin === self.location.origin) {
+  // Always network-first for page navigations so auth/UI updates appear immediately
+  if (request.mode === 'navigate') {
+    event.respondWith(fetch(request).catch(() => caches.match(request)));
+    return;
+  }
+
+  // Cache-first only for versioned static assets (icons, lottie, _next/static)
+  if (
+    url.origin === self.location.origin &&
+    (url.pathname.startsWith('/_next/static/') ||
+      url.pathname.startsWith('/icons/') ||
+      url.pathname.startsWith('/lottie/'))
+  ) {
     event.respondWith(
       caches.match(request).then(
         (cached) =>
           cached ||
           fetch(request).then((res) => {
-            if (res.ok && !url.pathname.startsWith('/api/')) {
+            if (res.ok) {
               const copy = res.clone();
               caches.open(CACHE_NAME).then((c) => c.put(request, copy));
             }

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { CheckCircle2, Mail, ShieldCheck, Sprout } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Mail, ShieldCheck, Sprout } from 'lucide-react';
 import {
   getFirebaseClientAuth,
   isFirebaseClientConfigured,
@@ -14,12 +14,10 @@ import type { SupportedLanguage, UserProfile, UserRole } from '@/types';
 
 const ERROR_MESSAGES: Record<string, string> = {
   google_not_configured:
-    'Google Sign-In is not configured yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET (with redirect URI /api/auth/google/callback) or Firebase Google Auth keys to .env.local and restart the server.',
-  invalid_oauth_state:
-    'Security check failed (state mismatch). Please try signing in with Google again.',
+    'Google OAuth popup is not configured yet (add GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET in .env.local). You can sign in directly using your Gmail / Email address below.',
+  invalid_oauth_state: 'Security check failed (state mismatch). Please try signing in again.',
   missing_oauth_code: 'Google sign-in did not return an authorization code. Please try again.',
-  google_auth_failed:
-    'Could not verify your Google account. Please ensure your Gmail is verified and try again.',
+  google_auth_failed: 'Could not verify your Google account. Please try again.',
   access_denied: 'Google sign-in was cancelled.',
 };
 
@@ -28,10 +26,10 @@ export function GoogleLoginCard() {
   const { setUser, language, setLanguage } = useApp();
 
   const [step, setStep] = useState<'signin' | 'onboarding'>('signin');
+  const [emailInput, setEmailInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [onboardingToken, setOnboardingToken] = useState('');
-  const [authMode, setAuthMode] = useState<'google-onboarding' | 'firebase'>('google-onboarding');
   const [verifiedEmail, setVerifiedEmail] = useState('');
 
   // Onboarding profile fields
@@ -56,12 +54,63 @@ export function GoogleLoginCard() {
       setOnboardingToken(tokenParam);
       setVerifiedEmail(emailParam);
       if (nameParam) setName(nameParam);
-      setAuthMode('google-onboarding');
       setStep('onboarding');
     }
   }, [searchParams]);
 
-  const handleGoogleSignIn = async () => {
+  const handleEmailSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+
+    const trimmed = emailInput.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setError('Please enter a valid Gmail or email address (e.g. name@gmail.com).');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await fetch('/api/auth/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode: 'email',
+          email: trimmed,
+        }),
+      });
+
+      const data = (await res.json()) as {
+        needsOnboarding?: boolean;
+        onboardingToken?: string;
+        identity?: { email: string; name?: string };
+        user?: UserProfile;
+        error?: { message: string };
+      };
+
+      if (!res.ok) {
+        throw new Error(data.error?.message || 'Sign-in failed.');
+      }
+
+      if (data.needsOnboarding && data.onboardingToken) {
+        setOnboardingToken(data.onboardingToken);
+        setVerifiedEmail(data.identity?.email || trimmed);
+        const defaultName = trimmed.split('@')[0]?.replace(/[._-]+/g, ' ') || 'Farmer';
+        setName(defaultName.replace(/\b\w/g, (c) => c.toUpperCase()));
+        setStep('onboarding');
+      } else if (data.user) {
+        setUser(data.user);
+        setLanguage(data.user.language);
+        const nextUrl = searchParams.get('next') || '/dashboard';
+        window.location.assign(nextUrl);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Sign-in failed.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleOAuthSignIn = async () => {
     setError(null);
     const nextUrl = searchParams.get('next') || '/dashboard';
 
@@ -99,7 +148,6 @@ export function GoogleLoginCard() {
             if (data.identity?.name || cred.user.displayName) {
               setName(data.identity?.name || cred.user.displayName || 'Farmer');
             }
-            setAuthMode('google-onboarding');
             setStep('onboarding');
           } else if (data.user) {
             setUser(data.user);
@@ -115,7 +163,6 @@ export function GoogleLoginCard() {
       }
     }
 
-    // Standard server-side Google OAuth 2.0 Authorization Code flow
     setLoading(true);
     window.location.assign(`/api/auth/google?next=${encodeURIComponent(nextUrl)}`);
   };
@@ -135,7 +182,7 @@ export function GoogleLoginCard() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          mode: authMode,
+          mode: 'google-onboarding',
           onboardingToken,
           profile: {
             name,
@@ -180,11 +227,9 @@ export function GoogleLoginCard() {
           <Sprout className="h-6 w-6" />
         </span>
         <div>
-          <h1 className="font-display text-2xl font-extrabold">MANDISETU Sign In</h1>
+          <h1 className="font-display text-2xl font-extrabold">MANDISETU Google Sign In</h1>
           <p className="text-xs opacity-75">
-            {firebaseReady
-              ? 'Secured by Google Sign-In (Firebase Auth)'
-              : 'Secured by Google OAuth 2.0 (Gmail)'}
+            Sign in with your Gmail / Google account — no OTP required
           </p>
         </div>
       </div>
@@ -200,21 +245,48 @@ export function GoogleLoginCard() {
 
       {step === 'signin' && (
         <div className="space-y-5">
-          <div className="rounded-2xl border border-agri-500/25 bg-agri-500/10 p-4 text-sm">
-            <p className="flex items-center gap-2 font-bold text-agri-700 dark:text-agri-200">
-              <Mail className="h-4 w-4 text-harvest-500" />
-              Sign in with your Gmail / Google Account
-            </p>
-            <p className="mt-1 text-xs opacity-80">
-              One-tap verified login for Farmers, FPO Admins, and Buyers — zero passwords or SMS
-              delays.
-            </p>
+          <form onSubmit={handleEmailSignIn} className="space-y-4">
+            <div>
+              <label htmlFor="email-input" className="block text-sm font-semibold">
+                Gmail / Email Address
+              </label>
+              <div className="mt-2 flex items-center rounded-2xl border border-agri-500/35 bg-white/80 px-4 py-1 dark:bg-agri-950/60">
+                <Mail className="mr-2.5 h-4 w-4 text-harvest-500" aria-hidden="true" />
+                <input
+                  id="email-input"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  placeholder="yourname@gmail.com"
+                  value={emailInput}
+                  onChange={(e) => setEmailInput(e.target.value)}
+                  data-testid="email-input"
+                  className="h-12 w-full bg-transparent text-base font-semibold outline-none"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              data-testid="email-signin-btn"
+              className="touch-target flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-agri-600 to-agri-700 px-6 py-3.5 text-base font-bold text-white shadow-lg transition hover:from-agri-500 hover:to-agri-600 disabled:opacity-60"
+            >
+              <span>{loading ? 'Signing in…' : 'Sign in with Gmail / Email'}</span>
+              <ArrowRight className="h-5 w-5" />
+            </button>
+          </form>
+
+          <div className="relative flex items-center py-1">
+            <div className="flex-grow border-t border-agri-500/25" />
+            <span className="mx-3 text-xs font-semibold uppercase opacity-60">or</span>
+            <div className="flex-grow border-t border-agri-500/25" />
           </div>
 
           <button
             type="button"
             disabled={loading}
-            onClick={() => void handleGoogleSignIn()}
+            onClick={() => void handleGoogleOAuthSignIn()}
             data-testid="google-signin-btn"
             className="touch-target flex w-full items-center justify-center gap-3 rounded-2xl bg-white px-6 py-3.5 text-base font-bold text-slate-900 shadow-xl transition hover:bg-slate-100 disabled:opacity-60"
           >
@@ -236,12 +308,12 @@ export function GoogleLoginCard() {
                 d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.91 6.72-4.91z"
               />
             </svg>
-            <span>{loading ? 'Connecting to Google…' : 'Continue with Google'}</span>
+            <span>Continue with Google (OAuth)</span>
           </button>
 
           <p className="flex items-center justify-center gap-1.5 text-center text-xs opacity-75">
             <ShieldCheck className="h-4 w-4 text-agri-500" />
-            Protected by verified Google OAuth + httpOnly session cookies
+            Secured with httpOnly signed session cookies
           </p>
         </div>
       )}
@@ -251,7 +323,7 @@ export function GoogleLoginCard() {
           <div className="flex items-center gap-2 rounded-xl bg-agri-500/15 px-3 py-2 text-xs font-semibold text-agri-700 dark:text-agri-300">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span>
-              Gmail <strong>{verifiedEmail}</strong> verified! Set up your profile.
+              Signed in as <strong>{verifiedEmail}</strong>! Set up your profile.
             </span>
           </div>
 

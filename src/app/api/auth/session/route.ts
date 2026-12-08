@@ -33,9 +33,10 @@ const OnboardingProfileSchema = z.object({
 });
 
 const SessionRequestSchema = z.object({
-  mode: z.enum(['firebase', 'google-onboarding', 'google-test']).default('google-onboarding'),
+  mode: z.enum(['firebase', 'google-onboarding', 'email', 'google-test']).default('email'),
   idToken: z.string().optional(),
   onboardingToken: z.string().optional(),
+  email: z.string().email().optional(),
   testEmail: z.string().email().optional(),
   testName: z.string().optional(),
   profile: OnboardingProfileSchema.optional(),
@@ -85,6 +86,20 @@ export async function POST(request: Request) {
         avatarUrl: verified.avatarUrl,
         authMode: verified.authMode,
         existingProfile: await getFirestoreUserProfile(verified.uid),
+      };
+    } else if (parsed.mode === 'email') {
+      if (!parsed.email) {
+        throw new AppError('Please enter a valid Gmail or email address.', 400, 'MISSING_EMAIL');
+      }
+      const cleanEmail = parsed.email.trim().toLowerCase();
+      const uid = `email_${cleanEmail.replace(/[^a-z0-9]/g, '_')}`;
+      const localName = cleanEmail.split('@')[0]?.replace(/[._-]+/g, ' ') || 'Farmer';
+      identity = {
+        uid,
+        email: cleanEmail,
+        name: parsed.profile?.name || localName,
+        authMode: 'google',
+        existingProfile: await getFirestoreUserProfile(uid),
       };
     } else if (parsed.mode === 'google-test') {
       if (env.NODE_ENV !== 'test' && env.ENABLE_TEST_GOOGLE_AUTH !== 'true') {

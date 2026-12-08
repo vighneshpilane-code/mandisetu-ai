@@ -106,6 +106,22 @@ describe('API Route Handlers Integration', () => {
 
     const token = await signSessionToken(mockUser, 'google');
     expect(token.split('.')).toHaveLength(2);
+
+    // Direct Gmail / Email sign-in flow
+    const emailRes = await postSession(
+      new Request('http://localhost/api/auth/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode: 'email',
+          email: 'sita.farmer@gmail.com',
+        }),
+      }),
+    );
+    expect(emailRes.status).toBe(200);
+    const emailBody = await emailRes.json();
+    expect(emailBody.needsOnboarding).toBe(true);
+    expect(emailBody.onboardingToken).toBeTruthy();
   });
 
   it('POST /api/ai/recommend & /api/ai/chat return grounded structured advice with disclaimer', async () => {

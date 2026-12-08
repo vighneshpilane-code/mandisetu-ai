@@ -31,18 +31,9 @@ test.describe('MANDISETU Full User Journey & Accessibility', () => {
       .analyze();
     expect(loginAxe.violations).toEqual([]);
 
-    // 2. Complete Google test auth onboarding flow (sets verified httpOnly session cookie)
-    const initRes = await page.request.post('/api/auth/session', {
-      data: {
-        mode: 'google-test',
-        testEmail: 'ramesh.farmer@gmail.com',
-        testName: 'Ramesh Patidar',
-      },
-    });
-    const initBody = (await initRes.json()) as { onboardingToken: string };
-    await page.goto(
-      `/login?onboarding=${encodeURIComponent(initBody.onboardingToken)}&email=${encodeURIComponent('ramesh.farmer@gmail.com')}&name=${encodeURIComponent('Ramesh Patidar')}`,
-    );
+    // 2. Sign in directly with Gmail / Email on /login -> complete onboarding
+    await page.getByTestId('email-input').fill('ramesh.farmer@gmail.com');
+    await page.getByTestId('email-signin-btn').click();
 
     const onboardingBtn = page.getByTestId('complete-onboarding-btn');
     await expect(onboardingBtn).toBeVisible({ timeout: 10000 });
