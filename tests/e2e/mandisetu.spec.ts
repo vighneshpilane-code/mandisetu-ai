@@ -122,7 +122,10 @@ test.describe('MANDISETU Full User Journey & Accessibility', () => {
     await expect(page.getByText(/Monsoon arrives/i)).toBeVisible();
 
     // Shared-element crop detail modal
-    await page.getByRole('button', { name: /Inspect harvest details/i }).first().click();
+    await page
+      .getByRole('button', { name: /Inspect harvest details/i })
+      .first()
+      .click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.getByRole('button', { name: /Close harvest details/i }).click();
 

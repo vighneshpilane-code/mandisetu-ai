@@ -4,45 +4,43 @@ import Link from 'next/link';
 import { Moon, Sprout, Sun } from 'lucide-react';
 import { useApp } from '@/components/providers/AppProvider';
 import { LanguageVoiceBar } from '@/components/shared/LanguageVoiceBar';
-import { BridgeHero } from '@/components/landing/BridgeHero';
 import { LiveTicker } from '@/components/landing/LiveTicker';
-import { TiltFeatureCards } from '@/components/landing/TiltFeatureCards';
-import { StorytellingSection } from '@/components/landing/StorytellingSection';
+import { OneSeasonLanding } from '@/components/landing/OneSeasonLanding';
 
 export default function LandingPage() {
   const { theme, toggleTheme, t } = useApp();
 
   return (
-    <div className="min-h-screen bg-[var(--bg-primary)]">
-      <header className="sticky top-0 z-40 border-b border-agri-500/20 bg-[var(--bg-primary)]/90 backdrop-blur-lg">
+    <div className="min-h-screen bg-[#4a3426]">
+      <header className="sticky top-0 z-40 border-b border-[#e3ebe4]/20 bg-[#322117]/90 text-[#f6f8f5] backdrop-blur-lg">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-agri-600 to-harvest-500 text-white shadow">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#6fae3d] to-[#e0a526] text-[#1d1611] shadow">
               <Sprout className="h-5 w-5" />
             </span>
             <div>
               <span className="font-display text-lg font-extrabold tracking-tight">MANDISETU</span>
-              <p className="hidden text-[11px] opacity-75 sm:block">{t.tagline}</p>
+              <p className="hidden text-[11px] text-[#e3ebe4]/80 sm:block">{t.tagline}</p>
             </div>
           </Link>
 
           <div className="flex flex-wrap items-center gap-2">
-            <LanguageVoiceBar />
+            <LanguageVoiceBar darkSurface />
             <button
               type="button"
               onClick={toggleTheme}
-              className="touch-target rounded-xl border border-agri-500/25 bg-agri-500/10 p-2.5"
+              className="touch-target rounded-xl border border-[#e3ebe4]/25 bg-white/10 p-2.5"
               aria-label="Toggle theme"
             >
               {theme === 'dark' ? (
-                <Sun className="h-4 w-4 text-harvest-400" />
+                <Sun className="h-4 w-4 text-[#e0a526]" />
               ) : (
-                <Moon className="h-4 w-4" />
+                <Moon className="h-4 w-4 text-[#e3ebe4]" />
               )}
             </button>
             <Link
               href="/login"
-              className="touch-target inline-flex items-center rounded-xl bg-agri-600 px-4 py-2 text-xs font-bold text-white shadow hover:bg-agri-500"
+              className="touch-target inline-flex items-center rounded-full bg-[#e0a526] px-4 py-2 text-xs font-extrabold text-[#1d1611] shadow hover:brightness-105"
             >
               {t.nav.login}
             </Link>
@@ -52,17 +50,15 @@ export default function LandingPage() {
 
       <main>
         <LiveTicker />
-        <BridgeHero />
-        <StorytellingSection />
-        <TiltFeatureCards />
+        <OneSeasonLanding />
       </main>
 
-      <footer className="border-t border-agri-500/20 px-4 py-8 text-center text-xs opacity-75">
+      <footer className="border-t border-[#e3ebe4]/15 bg-[#322117] px-4 py-8 text-center text-xs text-[#e3ebe4]">
         <p className="font-bold">
           MANDISETU • PromptWars x HackAegis (Google for Developers, H2S) • PS2: Transparent Markets
           &amp; Collective Selling
         </p>
-        <p className="mt-1">
+        <p className="mt-1 opacity-80">
           Verified Market Data sourced from Agmarknet schema. AI &amp; net realization projections
           are estimates only and not guaranteed.
         </p>

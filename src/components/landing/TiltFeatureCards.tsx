@@ -86,16 +86,16 @@ function TiltCard({ item }: { item: (typeof MODULES)[number] }) {
       style={{
         transform: `perspective(900px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
       }}
-      className="glass-card group flex flex-col justify-between rounded-3xl p-6 transition-transform duration-200 hover:border-harvest-500/50 hover:shadow-glow"
+      className="group flex flex-col justify-between rounded-3xl border border-[#4a3426]/15 bg-white/90 p-6 text-[#1d1611] shadow-sm transition-transform duration-200 hover:border-[#6fae3d] hover:shadow-lg"
     >
       <div>
-        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-agri-600/30 to-harvest-500/25 text-harvest-400">
+        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#6fae3d]/20 text-[#2b5012]">
           <Icon className="h-6 w-6" aria-hidden="true" />
         </span>
         <h3 className="mt-4 font-display text-lg font-extrabold">{item.title}</h3>
-        <p className="mt-2 text-sm opacity-80">{item.desc}</p>
+        <p className="mt-2 text-sm text-[#322117] opacity-90">{item.desc}</p>
       </div>
-      <span className="mt-4 text-xs font-bold text-harvest-500 group-hover:underline">
+      <span className="mt-4 text-xs font-bold text-[#4a3426] group-hover:underline">
         Open Module →
       </span>
     </Link>
@@ -106,10 +106,10 @@ export function TiltFeatureCards() {
   return (
     <section className="mx-auto max-w-7xl px-4 py-16">
       <div className="mb-10 text-center">
-        <p className="text-xs font-bold uppercase tracking-widest text-harvest-500">
+        <p className="text-xs font-bold uppercase tracking-widest text-[#2c6e8f]">
           8 Integrated Modules
         </p>
-        <h2 className="mt-2 font-display text-3xl font-extrabold sm:text-4xl">
+        <h2 className="mt-2 font-display text-3xl font-extrabold text-[#1d1611] sm:text-4xl">
           Everything a Farmer Needs Beyond Raw Prices
         </h2>
       </div>

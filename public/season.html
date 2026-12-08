@@ -79,7 +79,9 @@
 
       /* Variable font weight growth as headlines enter viewport */
       .grow-headline {
-        font-variation-settings: 'wght' 420, 'opsz' 72;
+        font-variation-settings:
+          'wght' 420,
+          'opsz' 72;
         opacity: 0.75;
         transform: translateY(18px);
         transition:
@@ -89,7 +91,9 @@
       }
 
       .grow-headline.is-grown {
-        font-variation-settings: 'wght' 820, 'opsz' 144;
+        font-variation-settings:
+          'wght' 820,
+          'opsz' 144;
         opacity: 1;
         transform: translateY(0);
       }
@@ -217,7 +221,9 @@
         font-size: 0.95rem;
         text-decoration: none;
         cursor: pointer;
-        transition: transform 0.2s ease, opacity 0.2s ease;
+        transition:
+          transform 0.2s ease,
+          opacity 0.2s ease;
         will-change: transform;
       }
 
@@ -290,7 +296,9 @@
 
       .hero-title {
         font-size: clamp(2.4rem, 5.2vw, 4.3rem);
-        font-variation-settings: 'wght' 760, 'opsz' 144;
+        font-variation-settings:
+          'wght' 760,
+          'opsz' 144;
       }
 
       .hero-underline-svg {
@@ -438,7 +446,9 @@
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        transition: transform 0.22s ease, opacity 0.22s ease;
+        transition:
+          transform 0.22s ease,
+          opacity 0.22s ease;
         will-change: transform;
       }
 
@@ -496,7 +506,9 @@
         text-align: left;
         cursor: pointer;
         font-family: var(--font-sans);
-        transition: transform 0.2s ease, opacity 0.2s ease;
+        transition:
+          transform 0.2s ease,
+          opacity 0.2s ease;
         position: relative;
         overflow: hidden;
       }
@@ -744,7 +756,9 @@
           scroll-behavior: auto !important;
         }
         .grow-headline {
-          font-variation-settings: 'wght' 800, 'opsz' 144;
+          font-variation-settings:
+            'wght' 800,
+            'opsz' 144;
           opacity: 1;
           transform: none;
         }
@@ -795,12 +809,7 @@
               </h1>
 
               <!-- Signature Animation: Sprout stem becomes headline underline -->
-              <svg
-                class="hero-underline-svg"
-                viewBox="0 0 520 36"
-                fill="none"
-                aria-hidden="true"
-              >
+              <svg class="hero-underline-svg" viewBox="0 0 520 36" fill="none" aria-hidden="true">
                 <path
                   id="headline-underline-path"
                   d="M4 22 C110 8, 220 32, 340 18 C420 10, 480 22, 516 14"
@@ -814,23 +823,15 @@
 
             <p data-i18n="hero_sub">
               MANDISETU connects 1,400+ smallholder farmers across Nashik, Satara, and Latur with
-              buyers and distributors — transparent farm-gate prices, organic produce boxes, and zero
-              hidden middlemen.
+              buyers and distributors — transparent farm-gate prices, organic produce boxes, and
+              zero hidden middlemen.
             </p>
 
             <div class="hero-actions">
-              <a
-                href="#order"
-                class="btn btn-gold magnetic-btn"
-                data-i18n="cta_order_box"
-              >
+              <a href="#order" class="btn btn-gold magnetic-btn" data-i18n="cta_order_box">
                 Order a box
               </a>
-              <a
-                href="#contact"
-                class="btn btn-outline"
-                data-i18n="cta_join_coop"
-              >
+              <a href="#contact" class="btn btn-outline" data-i18n="cta_join_coop">
                 Join the co-op
               </a>
             </div>
@@ -862,17 +863,11 @@
                   d="M210 120 C172 110, 160 80, 186 78 C200 78, 208 98, 210 120Z"
                   fill="#6fae3d"
                 />
-                <path
-                  d="M212 96 C250 82, 266 56, 238 54 C224 54, 216 74, 212 96Z"
-                  fill="#8bd154"
-                />
+                <path d="M212 96 C250 82, 266 56, 238 54 C224 54, 216 74, 212 96Z" fill="#8bd154" />
               </g>
 
               <!-- Topsoil & Subsoil cross-section layers -->
-              <path
-                d="M0 175 Q105 165 210 175 T420 175 L420 420 L0 420 Z"
-                fill="#322117"
-              />
+              <path d="M0 175 Q105 165 210 175 T420 175 L420 420 L0 420 Z" fill="#322117" />
               <path
                 d="M0 245 Q140 232 280 248 T420 240 L420 420 L0 420 Z"
                 fill="#261810"
@@ -1003,7 +998,9 @@
                 alt="Green agricultural fields in morning sunlight"
               />
               <h3>1. Dawn Harvest</h3>
-              <p>Picked at cool morning temperatures in Nashik &amp; Satara to preserve crispness.</p>
+              <p>
+                Picked at cool morning temperatures in Nashik &amp; Satara to preserve crispness.
+              </p>
             </article>
 
             <article class="timeline-card">
@@ -1061,7 +1058,8 @@
             Seasonal Maharashtra harvests, graded &amp; ready.
           </h2>
           <p data-i18n="crops_sub">
-            Click any harvest card to inspect moisture, origin cluster, and wholesale or box pricing.
+            Click any harvest card to inspect moisture, origin cluster, and wholesale or box
+            pricing.
           </p>
 
           <div class="crops-grid">
@@ -1222,7 +1220,8 @@
                 style="--month-color: #6fae3d"
                 data-info="September: Millet ear-head formation & Kharif Tomato harvest."
               >
-                <span class="month-name">Sep</span><span class="month-crop">Tomato &amp; Millet</span>
+                <span class="month-name">Sep</span
+                ><span class="month-crop">Tomato &amp; Millet</span>
               </button>
               <button
                 type="button"
@@ -1230,7 +1229,8 @@
                 style="--month-color: #e0a526"
                 data-info="October: Golden Kharif harvest — Soybean & Bajra bulk dispatches."
               >
-                <span class="month-name">Oct</span><span class="month-crop">Soybean &amp; Bajra</span>
+                <span class="month-name">Oct</span
+                ><span class="month-crop">Soybean &amp; Bajra</span>
               </button>
               <button
                 type="button"
@@ -1299,7 +1299,9 @@
               />
               <div class="farmer-body">
                 <h3>Vilas Pawar • Nashik</h3>
-                <p>Leads 180 onion growers pooling cured Grade-A lots for 18% higher net returns.</p>
+                <p>
+                  Leads 180 onion growers pooling cured Grade-A lots for 18% higher net returns.
+                </p>
               </div>
             </article>
 
@@ -1327,7 +1329,9 @@
               />
               <div class="farmer-body">
                 <h3>Ramesh Patidar • Latur</h3>
-                <p>Manages digital weighment and transparent moisture assay at our Latur pulse hub.</p>
+                <p>
+                  Manages digital weighment and transparent moisture assay at our Latur pulse hub.
+                </p>
               </div>
             </article>
           </div>
@@ -1424,7 +1428,12 @@
               </div>
               <div class="field-group">
                 <label for="city-input">Delivery City / Taluka</label>
-                <input id="city-input" type="text" placeholder="e.g. Pune, Nashik, Mumbai" required />
+                <input
+                  id="city-input"
+                  type="text"
+                  placeholder="e.g. Pune, Nashik, Mumbai"
+                  required
+                />
               </div>
 
               <button type="submit" class="btn btn-gold magnetic-btn" style="width: 100%">
@@ -1458,7 +1467,8 @@
     </main>
 
     <footer>
-      MANDISETU Farmer Cooperative • Maharashtra, India • Grown in living soil, priced transparently.
+      MANDISETU Farmer Cooperative • Maharashtra, India • Grown in living soil, priced
+      transparently.
     </footer>
 
     <!-- Shared-Element Product Detail Modal -->
@@ -1477,7 +1487,13 @@
           <p id="detail-price" class="crop-price"></p>
           <p id="detail-desc"></p>
           <div style="display: flex; gap: 0.75rem; margin-top: 1.25rem; flex-wrap: wrap">
-            <a id="detail-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-gold">
+            <a
+              id="detail-whatsapp"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-gold"
+            >
               Order this harvest on WhatsApp
             </a>
             <button type="button" id="close-detail-btn" class="btn btn-outline">
@@ -1787,7 +1803,9 @@
         const readout = document.getElementById('calendar-readout');
         document.querySelectorAll('.month-cell').forEach((cell) => {
           const activate = () => {
-            document.querySelectorAll('.month-cell').forEach((c) => c.classList.remove('is-active'));
+            document
+              .querySelectorAll('.month-cell')
+              .forEach((c) => c.classList.remove('is-active'));
             cell.classList.add('is-active');
             readout.textContent = cell.dataset.info;
           };
@@ -1813,7 +1831,11 @@
            9. GSAP SCROLLTRIGGER SIGNATURE ANIMATIONS
            ================================================================= */
         window.addEventListener('load', () => {
-          if (reducedMotion || typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
+          if (
+            reducedMotion ||
+            typeof gsap === 'undefined' ||
+            typeof ScrollTrigger === 'undefined'
+          ) {
             return;
           }
           gsap.registerPlugin(ScrollTrigger);

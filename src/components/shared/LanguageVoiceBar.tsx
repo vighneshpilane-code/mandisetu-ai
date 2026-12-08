@@ -12,7 +12,13 @@ const LANG_OPTIONS: Array<{ code: SupportedLanguage; label: string }> = [
   { code: 'mr', label: 'मरा' },
 ];
 
-export function LanguageVoiceBar({ readAloudSummary }: { readAloudSummary?: string }) {
+export function LanguageVoiceBar({
+  readAloudSummary,
+  darkSurface = false,
+}: {
+  readAloudSummary?: string;
+  darkSurface?: boolean;
+}) {
   const { language, setLanguage, lowBandwidth, setLowBandwidth, t } = useApp();
   const [speaking, setSpeaking] = useState(false);
 
@@ -44,7 +50,9 @@ export function LanguageVoiceBar({ readAloudSummary }: { readAloudSummary?: stri
             className={`min-h-[36px] rounded-lg px-2.5 text-xs font-bold transition ${
               language === opt.code
                 ? 'bg-agri-600 text-white shadow'
-                : 'text-agri-800 hover:bg-agri-500/15 dark:text-agri-200'
+                : darkSurface
+                  ? 'text-[#e3ebe4] hover:bg-white/10'
+                  : 'text-agri-800 hover:bg-agri-500/15 dark:text-agri-200'
             }`}
           >
             {opt.label}
@@ -55,7 +63,9 @@ export function LanguageVoiceBar({ readAloudSummary }: { readAloudSummary?: stri
       <button
         type="button"
         onClick={handleReadAloud}
-        className="touch-target inline-flex items-center gap-1.5 rounded-xl border border-harvest-500/35 bg-harvest-500/15 px-3 py-2 text-xs font-semibold text-harvest-700 transition hover:bg-harvest-500/25 dark:text-harvest-200"
+        className={`touch-target inline-flex items-center gap-1.5 rounded-xl border border-harvest-500/35 bg-harvest-500/15 px-3 py-2 text-xs font-semibold transition hover:bg-harvest-500/25 ${
+          darkSurface ? 'text-[#fdf2d6]' : 'text-harvest-700 dark:text-harvest-200'
+        }`}
         aria-label={speaking ? t.voice.stopReading : t.voice.readAloud}
       >
         {speaking ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
@@ -69,8 +79,10 @@ export function LanguageVoiceBar({ readAloudSummary }: { readAloudSummary?: stri
         title="Low-bandwidth mode disables heavy animations"
         className={`touch-target inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
           lowBandwidth
-            ? 'border-saffron-500 bg-saffron-500/20 text-saffron-600 dark:text-saffron-300'
-            : 'border-agri-500/25 bg-agri-500/10 text-agri-700 dark:text-agri-200'
+            ? 'border-saffron-500 bg-saffron-500/20 text-saffron-300'
+            : darkSurface
+              ? 'border-white/20 bg-white/10 text-[#e3ebe4]'
+              : 'border-agri-500/25 bg-agri-500/10 text-agri-700 dark:text-agri-200'
         }`}
       >
         <Wifi className="h-4 w-4" aria-hidden="true" />
