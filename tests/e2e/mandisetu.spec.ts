@@ -105,4 +105,31 @@ test.describe('MANDISETU Full User Journey & Accessibility', () => {
     await page.getByTestId('advance-order-ORD-MS-1042').click();
     await expect(page.getByText('Delivered').first()).toBeVisible();
   });
+
+  test('Single-file One Season page (/season.html) renders interactions & passes axe check', async ({
+    page,
+  }) => {
+    await page.goto('/season.html');
+    await expect(page.getByRole('heading', { name: /One living season/i })).toBeVisible();
+
+    // Language toggle EN -> MR -> HI
+    await page.getByRole('button', { name: 'मरा' }).click();
+    await expect(page.getByRole('heading', { name: /एका जिवंत हंगामाची कथा/i })).toBeVisible();
+    await page.getByRole('button', { name: 'EN' }).click();
+
+    // Crop calendar tap
+    await page.getByRole('button', { name: /Jun/i }).click();
+    await expect(page.getByText(/Monsoon arrives/i)).toBeVisible();
+
+    // Shared-element crop detail modal
+    await page.getByRole('button', { name: /Inspect harvest details/i }).first().click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.getByRole('button', { name: /Close harvest details/i }).click();
+
+    const axe = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa'])
+      .disableRules(['color-contrast'])
+      .analyze();
+    expect(axe.violations).toEqual([]);
+  });
 });

@@ -1,0 +1,1868 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MANDISETU Harvest Co-op — One Season on the Page | Maharashtra</title>
+    <meta
+      name="description"
+      content="MANDISETU Farmer Cooperative in Maharashtra, India. Trace organic produce from sowing and monsoon to harvest and direct farm-to-table boxes."
+    />
+
+    <!-- Expressive Variable Headline Font (Fraunces) + Quiet Body Sans (Plus Jakarta Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Pinned GSAP 3.12.5 + ScrollTrigger CDN (zero build step) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"
+      defer
+    ></script>
+
+    <style>
+      :root {
+        --soil: #4a3426;
+        --soil-deep: #322117;
+        --sprout: #6fae3d;
+        --gold: #e0a526;
+        --monsoon: #2c6e8f;
+        --haze: #e3ebe4;
+        --ink-dark: #1d1611;
+        --ink-light: #f6f8f5;
+        --card-light: rgba(255, 255, 255, 0.88);
+        --card-dark: rgba(34, 24, 17, 0.72);
+        --focus-ring: #e0a526;
+
+        --font-display: 'Fraunces', Georgia, serif;
+        --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--font-sans);
+        background-color: var(--soil);
+        color: var(--ink-light);
+        line-height: 1.6;
+        overflow-x: hidden;
+        transition: background-color 0.25s linear;
+      }
+
+      /* Keep body lines comfortably under 70 characters */
+      p,
+      li {
+        max-width: 65ch;
+      }
+
+      h1,
+      h2,
+      h3,
+      .display-type {
+        font-family: var(--font-display);
+        line-height: 1.12;
+        margin: 0;
+      }
+
+      /* Variable font weight growth as headlines enter viewport */
+      .grow-headline {
+        font-variation-settings: 'wght' 420, 'opsz' 72;
+        opacity: 0.75;
+        transform: translateY(18px);
+        transition:
+          font-variation-settings 0.8s ease,
+          opacity 0.6s ease,
+          transform 0.6s ease;
+      }
+
+      .grow-headline.is-grown {
+        font-variation-settings: 'wght' 820, 'opsz' 144;
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Accessible focus ring */
+      :focus-visible {
+        outline: 3px solid var(--focus-ring);
+        outline-offset: 3px;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1160px;
+        margin: 0 auto;
+        padding: 0 1.25rem;
+      }
+
+      /* Top sticky bar */
+      .topbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 60;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        background: rgba(50, 33, 23, 0.82);
+        border-bottom: 1px solid rgba(227, 235, 228, 0.16);
+        color: var(--ink-light);
+      }
+
+      .topbar-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.65rem 1.25rem;
+        max-width: 1160px;
+        margin: 0 auto;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        text-decoration: none;
+        color: inherit;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 1.15rem;
+      }
+
+      .brand-dot {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--sprout), var(--gold));
+      }
+
+      .nav-links {
+        display: none;
+        gap: 1.1rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+      }
+
+      .nav-links a {
+        color: inherit;
+        text-decoration: none;
+        padding: 0.45rem 0.2rem;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .nav-links a:hover {
+        color: var(--gold);
+      }
+
+      @media (min-width: 860px) {
+        .nav-links {
+          display: flex;
+        }
+      }
+
+      .lang-group {
+        display: inline-flex;
+        border-radius: 999px;
+        border: 1px solid rgba(227, 235, 228, 0.25);
+        padding: 2px;
+        gap: 2px;
+      }
+
+      .lang-btn {
+        min-height: 44px;
+        min-width: 44px;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--ink-light);
+        font-weight: 700;
+        font-size: 0.8rem;
+        cursor: pointer;
+        padding: 0 0.75rem;
+      }
+
+      .lang-btn[aria-pressed='true'] {
+        background: var(--gold);
+        color: var(--ink-dark);
+      }
+
+      /* Buttons (44px+ tap targets, transform/opacity only) */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 48px;
+        padding: 0.75rem 1.4rem;
+        border-radius: 999px;
+        border: 0;
+        font-family: var(--font-sans);
+        font-weight: 700;
+        font-size: 0.95rem;
+        text-decoration: none;
+        cursor: pointer;
+        transition: transform 0.2s ease, opacity 0.2s ease;
+        will-change: transform;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn-gold {
+        background: var(--gold);
+        color: var(--ink-dark);
+      }
+
+      .btn-sprout {
+        background: var(--sprout);
+        color: var(--ink-dark);
+      }
+
+      .btn-outline {
+        background: transparent;
+        color: inherit;
+        border: 2px solid currentColor;
+      }
+
+      /* Stage 1: HERO (Sowing -> Sprout -> Root Underline) */
+      .hero-stage {
+        position: relative;
+        min-height: 115vh;
+        padding-top: 6rem;
+        padding-bottom: 4rem;
+        display: flex;
+        align-items: center;
+        color: var(--ink-light);
+      }
+
+      .hero-grid {
+        display: grid;
+        gap: 2.5rem;
+        align-items: center;
+      }
+
+      @media (min-width: 860px) {
+        .hero-grid {
+          grid-template-columns: 1.1fr 0.9fr;
+        }
+      }
+
+      .season-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.35rem 0.9rem;
+        border-radius: 999px;
+        background: rgba(111, 174, 61, 0.2);
+        border: 1px solid rgba(111, 174, 61, 0.55);
+        color: #d8f2c2;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .hero-title-wrap {
+        position: relative;
+        margin: 1rem 0 1.25rem;
+      }
+
+      .hero-title {
+        font-size: clamp(2.4rem, 5.2vw, 4.3rem);
+        font-variation-settings: 'wght' 760, 'opsz' 144;
+      }
+
+      .hero-underline-svg {
+        display: block;
+        width: 100%;
+        max-width: 520px;
+        height: 36px;
+        margin-top: 0.25rem;
+        overflow: visible;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.85rem;
+        margin-top: 1.75rem;
+      }
+
+      .soil-illustration-card {
+        background: rgba(29, 22, 17, 0.55);
+        border: 1px solid rgba(227, 235, 228, 0.16);
+        border-radius: 28px;
+        padding: 1.25rem;
+      }
+
+      .soil-svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      /* Stage 2: MONSOON (Canvas rain layer + Growth Scroll Story) */
+      .monsoon-stage {
+        position: relative;
+        min-height: 100vh;
+        padding: 6rem 0;
+        color: var(--ink-light);
+        overflow: hidden;
+      }
+
+      #monsoon-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      .monsoon-content {
+        position: relative;
+        z-index: 2;
+      }
+
+      .story-cards {
+        display: grid;
+        gap: 1.25rem;
+        margin-top: 2rem;
+      }
+
+      @media (min-width: 760px) {
+        .story-cards {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      .story-card {
+        background: rgba(25, 62, 82, 0.68);
+        border: 1px solid rgba(227, 235, 228, 0.24);
+        border-radius: 22px;
+        padding: 1.5rem;
+      }
+
+      .story-step {
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--gold);
+      }
+
+      /* Horizontal Farm-to-Table Timeline */
+      .timeline-section {
+        position: relative;
+        padding: 4rem 0;
+        overflow: hidden;
+        color: var(--ink-dark);
+      }
+
+      .timeline-track-wrap {
+        overflow: hidden;
+        margin-top: 2rem;
+      }
+
+      .timeline-track {
+        display: flex;
+        gap: 1.25rem;
+        width: max-content;
+        padding: 0.5rem 1.25rem;
+        will-change: transform;
+      }
+
+      .timeline-card {
+        width: min(320px, 82vw);
+        flex-shrink: 0;
+        background: var(--card-light);
+        border: 1px solid rgba(74, 52, 38, 0.16);
+        border-radius: 24px;
+        padding: 1.4rem;
+        color: var(--ink-dark);
+      }
+
+      .timeline-img {
+        width: 100%;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 16px;
+        background: var(--haze);
+        margin-bottom: 0.9rem;
+      }
+
+      /* Stage 3: OUR CROPS + Tilt Cards + Seasonal Calendar */
+      .crops-stage {
+        padding: 5.5rem 0;
+        color: var(--ink-dark);
+      }
+
+      .crops-grid {
+        display: grid;
+        gap: 1.4rem;
+        margin-top: 2rem;
+      }
+
+      @media (min-width: 760px) {
+        .crops-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      .crop-card {
+        background: var(--card-light);
+        border: 1px solid rgba(74, 52, 38, 0.18);
+        border-radius: 24px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: transform 0.22s ease, opacity 0.22s ease;
+        will-change: transform;
+      }
+
+      .crop-photo {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        background: linear-gradient(135deg, #4a3426, #6fae3d);
+      }
+
+      .crop-body {
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+        flex: 1;
+      }
+
+      .crop-price {
+        font-family: var(--font-display);
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--soil);
+      }
+
+      /* Seasonal Crop Calendar */
+      .calendar-box {
+        margin-top: 3.5rem;
+        background: var(--card-light);
+        border: 1px solid rgba(74, 52, 38, 0.18);
+        border-radius: 24px;
+        padding: 1.5rem;
+      }
+
+      .calendar-months {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.65rem;
+        margin-top: 1.25rem;
+      }
+
+      @media (min-width: 760px) {
+        .calendar-months {
+          grid-template-columns: repeat(6, 1fr);
+        }
+      }
+
+      .month-cell {
+        min-height: 68px;
+        border-radius: 16px;
+        border: 1px solid rgba(74, 52, 38, 0.2);
+        background: rgba(227, 235, 228, 0.65);
+        color: var(--ink-dark);
+        padding: 0.65rem;
+        text-align: left;
+        cursor: pointer;
+        font-family: var(--font-sans);
+        transition: transform 0.2s ease, opacity 0.2s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .month-cell::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: var(--month-color, var(--sprout));
+        opacity: 0;
+        transition: opacity 0.25s ease;
+        z-index: 0;
+      }
+
+      .month-cell:hover::after,
+      .month-cell.is-active::after {
+        opacity: 0.92;
+      }
+
+      .month-cell[data-dark='true']:hover,
+      .month-cell[data-dark='true'].is-active {
+        color: #f6f8f5;
+      }
+
+      .month-cell > span {
+        position: relative;
+        z-index: 1;
+        display: block;
+      }
+
+      .month-name {
+        font-weight: 800;
+        font-size: 0.85rem;
+      }
+
+      .month-crop {
+        font-size: 0.72rem;
+        opacity: 0.85;
+      }
+
+      .month-detail {
+        margin-top: 1rem;
+        padding: 0.85rem 1rem;
+        border-radius: 14px;
+        background: rgba(74, 52, 38, 0.08);
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+
+      /* Stage 4: FARMERS BEHIND IT + Harvest Counters */
+      .farmers-stage {
+        padding: 5.5rem 0;
+        color: var(--ink-dark);
+      }
+
+      .counters-grid {
+        display: grid;
+        gap: 1rem;
+        margin: 2rem 0 2.5rem;
+      }
+
+      @media (min-width: 700px) {
+        .counters-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      .counter-card {
+        background: var(--card-light);
+        border: 1px solid rgba(74, 52, 38, 0.16);
+        border-radius: 22px;
+        padding: 1.4rem;
+      }
+
+      .counter-num {
+        font-family: var(--font-display);
+        font-size: clamp(2.1rem, 4vw, 3.1rem);
+        font-weight: 800;
+        color: var(--soil);
+      }
+
+      .farmers-grid {
+        display: grid;
+        gap: 1.25rem;
+      }
+
+      @media (min-width: 760px) {
+        .farmers-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      .farmer-card {
+        background: var(--card-light);
+        border-radius: 22px;
+        overflow: hidden;
+        border: 1px solid rgba(74, 52, 38, 0.16);
+      }
+
+      .farmer-photo {
+        width: 100%;
+        height: 210px;
+        object-fit: cover;
+        background: var(--soil);
+      }
+
+      .farmer-body {
+        padding: 1.2rem;
+      }
+
+      /* Stage 5: PRICES, ORDERING & CONTACT (Millet Gold Harvest Market) */
+      .market-stage {
+        padding: 5.5rem 0 6rem;
+        color: var(--ink-dark);
+      }
+
+      .order-layout {
+        display: grid;
+        gap: 1.75rem;
+        margin-top: 2rem;
+      }
+
+      @media (min-width: 860px) {
+        .order-layout {
+          grid-template-columns: 1.15fr 0.85fr;
+        }
+      }
+
+      .price-table-card,
+      .order-form-card {
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid rgba(74, 52, 38, 0.22);
+        border-radius: 26px;
+        padding: 1.5rem;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.92rem;
+      }
+
+      th,
+      td {
+        padding: 0.75rem 0.5rem;
+        text-align: left;
+        border-bottom: 1px solid rgba(74, 52, 38, 0.14);
+      }
+
+      th {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--soil);
+      }
+
+      .field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        margin-bottom: 1rem;
+      }
+
+      .field-group label {
+        font-size: 0.82rem;
+        font-weight: 700;
+      }
+
+      .field-group input,
+      .field-group select {
+        min-height: 46px;
+        border-radius: 12px;
+        border: 1px solid rgba(74, 52, 38, 0.3);
+        padding: 0.55rem 0.85rem;
+        font-family: var(--font-sans);
+        font-size: 0.95rem;
+        background: #ffffff;
+        color: var(--ink-dark);
+      }
+
+      .contact-strip {
+        margin-top: 2.5rem;
+        background: var(--soil-deep);
+        color: var(--ink-light);
+        border-radius: 26px;
+        padding: 1.75rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.25rem;
+      }
+
+      /* Shared-element product detail modal */
+      .detail-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        background: rgba(29, 22, 17, 0.75);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+      }
+
+      .detail-backdrop.is-open {
+        display: flex;
+      }
+
+      .detail-modal {
+        background: var(--haze);
+        color: var(--ink-dark);
+        border-radius: 28px;
+        max-width: 560px;
+        width: 100%;
+        overflow: hidden;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+        will-change: transform, opacity;
+      }
+
+      .detail-modal img {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+      }
+
+      .detail-modal-body {
+        padding: 1.5rem;
+      }
+
+      footer {
+        background: var(--soil-deep);
+        color: var(--haze);
+        text-align: center;
+        padding: 2rem 1rem;
+        font-size: 0.82rem;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+        .grow-headline {
+          font-variation-settings: 'wght' 800, 'opsz' 144;
+          opacity: 1;
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="#hero" class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <!-- REPLACE BRAND NAME HERE -->
+          <span>MANDISETU Co-op</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Season sections">
+          <a href="#crops" data-i18n="nav_crops">Our Crops</a>
+          <a href="#monsoon" data-i18n="nav_grow">How We Grow</a>
+          <a href="#farmers" data-i18n="nav_farmers">Farmers Behind It</a>
+          <a href="#order" data-i18n="nav_order">Prices &amp; Ordering</a>
+          <a href="#contact" data-i18n="nav_contact">Contact</a>
+        </nav>
+
+        <div class="lang-group" role="group" aria-label="Language switch">
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang="mr" aria-pressed="false">मरा</button>
+          <button type="button" class="lang-btn" data-lang="hi" aria-pressed="false">हिं</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- ===================================================================
+           SECTION 1: HERO (Sowing -> Sprout -> Root Underline)
+           =================================================================== -->
+      <section id="hero" class="hero-stage" data-bg="#4a3426">
+        <div class="container hero-grid">
+          <div>
+            <span class="season-pill" data-i18n="hero_pill">
+              Stage 01 • Sowing • Maharashtra FPO Collective
+            </span>
+
+            <div class="hero-title-wrap">
+              <!-- REPLACE HERO HEADLINE TEXT HERE -->
+              <h1 class="hero-title grow-headline" data-i18n="hero_title">
+                One living season, directly from Maharashtra’s soil.
+              </h1>
+
+              <!-- Signature Animation: Sprout stem becomes headline underline -->
+              <svg
+                class="hero-underline-svg"
+                viewBox="0 0 520 36"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  id="headline-underline-path"
+                  d="M4 22 C110 8, 220 32, 340 18 C420 10, 480 22, 516 14"
+                  stroke="#6fae3d"
+                  stroke-width="5"
+                  stroke-linecap="round"
+                />
+                <circle cx="516" cy="14" r="5" fill="#e0a526" />
+              </svg>
+            </div>
+
+            <p data-i18n="hero_sub">
+              MANDISETU connects 1,400+ smallholder farmers across Nashik, Satara, and Latur with
+              buyers and distributors — transparent farm-gate prices, organic produce boxes, and zero
+              hidden middlemen.
+            </p>
+
+            <div class="hero-actions">
+              <a
+                href="#order"
+                class="btn btn-gold magnetic-btn"
+                data-i18n="cta_order_box"
+              >
+                Order a box
+              </a>
+              <a
+                href="#contact"
+                class="btn btn-outline"
+                data-i18n="cta_join_coop"
+              >
+                Join the co-op
+              </a>
+            </div>
+          </div>
+
+          <!-- Custom SVG Soil Cross-Section + Seed + Growing Sprout + Drawing Roots -->
+          <div class="soil-illustration-card">
+            <svg
+              class="soil-svg"
+              viewBox="0 0 420 420"
+              role="img"
+              aria-label="Soil cross-section showing a seed sprouting upward and roots drawing downward"
+            >
+              <!-- Morning Haze Sky -->
+              <rect x="0" y="0" width="420" height="175" rx="20" fill="#2c6e8f" opacity="0.28" />
+              <circle cx="330" cy="64" r="28" fill="#e0a526" opacity="0.75" />
+
+              <!-- Sprouting stem & leaves (grows with scroll) -->
+              <g id="hero-sprout" style="transform-origin: 210px 175px">
+                <path
+                  id="sprout-stem"
+                  d="M210 175 C210 135, 204 108, 212 72"
+                  stroke="#6fae3d"
+                  stroke-width="7"
+                  stroke-linecap="round"
+                  fill="none"
+                />
+                <path
+                  d="M210 120 C172 110, 160 80, 186 78 C200 78, 208 98, 210 120Z"
+                  fill="#6fae3d"
+                />
+                <path
+                  d="M212 96 C250 82, 266 56, 238 54 C224 54, 216 74, 212 96Z"
+                  fill="#8bd154"
+                />
+              </g>
+
+              <!-- Topsoil & Subsoil cross-section layers -->
+              <path
+                d="M0 175 Q105 165 210 175 T420 175 L420 420 L0 420 Z"
+                fill="#322117"
+              />
+              <path
+                d="M0 245 Q140 232 280 248 T420 240 L420 420 L0 420 Z"
+                fill="#261810"
+                opacity="0.7"
+              />
+
+              <!-- Seed kernel resting in topsoil -->
+              <ellipse cx="210" cy="186" rx="14" ry="10" fill="#e0a526" />
+
+              <!-- Roots (SVG stroke-dashoffset linked to scroll progress) -->
+              <path
+                class="root-path"
+                d="M210 194 C208 240, 188 280, 154 345"
+                stroke="#e0a526"
+                stroke-width="4"
+                stroke-linecap="round"
+                fill="none"
+              />
+              <path
+                class="root-path"
+                d="M210 194 C216 250, 232 295, 268 360"
+                stroke="#e0a526"
+                stroke-width="4"
+                stroke-linecap="round"
+                fill="none"
+              />
+              <path
+                class="root-path"
+                d="M210 210 C206 270, 212 325, 206 392"
+                stroke="#6fae3d"
+                stroke-width="3"
+                stroke-linecap="round"
+                fill="none"
+              />
+              <path
+                class="root-path"
+                d="M192 260 C162 272, 134 290, 108 320"
+                stroke="#e0a526"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                fill="none"
+              />
+              <path
+                class="root-path"
+                d="M228 272 C258 286, 286 308, 314 338"
+                stroke="#e0a526"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                fill="none"
+              />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SECTION 2: HOW WE GROW (Monsoon Rain Canvas + Horizontal Timeline)
+           =================================================================== -->
+      <section id="monsoon" class="monsoon-stage" data-bg="#2c6e8f">
+        <canvas id="monsoon-canvas" aria-hidden="true"></canvas>
+
+        <div class="container monsoon-content">
+          <span class="season-pill" data-i18n="monsoon_pill">
+            Stage 02 • Sahyadri Monsoon • June – September
+          </span>
+          <h2
+            class="grow-headline"
+            style="font-size: clamp(1.9rem, 4vw, 3.1rem); margin-top: 0.9rem"
+            data-i18n="monsoon_title"
+          >
+            Rain-fed roots, zero synthetic sprays.
+          </h2>
+          <p data-i18n="monsoon_desc">
+            When the Sahyadri monsoon breaks in June, contour trenches capture every drop. Our
+            member farms enrich soil microbiology with jeevamrut and trap crops.
+          </p>
+
+          <div class="story-cards">
+            <article class="story-card">
+              <span class="story-step">01 • June Sowing</span>
+              <h3>Heirloom &amp; Residue-Free Seeds</h3>
+              <p>
+                Treated naturally with cow-based bio-cultures before the first rains arrive in
+                Nashik and Satara.
+              </p>
+            </article>
+            <article class="story-card">
+              <span class="story-step">02 • July–August Monsoon</span>
+              <h3>Living Soil Moisture</h3>
+              <p>
+                Mulched ridges reduce runoff by 40% while earthworms aerate deep black basalt soil.
+              </p>
+            </article>
+            <article class="story-card">
+              <span class="story-step">03 • September Growth</span>
+              <h3>Traceable Lot Tagging</h3>
+              <p>
+                Every harvest cluster is graded for moisture and brix before dispatch to buyers.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Horizontal Farm-to-Table Scroll Timeline -->
+      <section class="timeline-section" data-bg="#e3ebe4">
+        <div class="container">
+          <span class="season-pill" style="background: rgba(44, 110, 143, 0.14); color: #1d4e68">
+            Stage 03 • Growth to Table
+          </span>
+          <h2
+            class="grow-headline"
+            style="font-size: clamp(1.8rem, 3.8vw, 2.8rem); margin-top: 0.8rem"
+            data-i18n="timeline_title"
+          >
+            From black basalt soil to your kitchen in 36 hours.
+          </h2>
+        </div>
+
+        <div class="timeline-track-wrap">
+          <div class="timeline-track" id="horizontal-timeline">
+            <article class="timeline-card">
+              <!-- REPLACE IMAGE: Farm sunrise harvest -->
+              <img
+                class="timeline-img"
+                loading="lazy"
+                src="https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=640&q=75"
+                alt="Green agricultural fields in morning sunlight"
+              />
+              <h3>1. Dawn Harvest</h3>
+              <p>Picked at cool morning temperatures in Nashik &amp; Satara to preserve crispness.</p>
+            </article>
+
+            <article class="timeline-card">
+              <!-- REPLACE IMAGE: Sorting & grading -->
+              <img
+                class="timeline-img"
+                loading="lazy"
+                src="https://images.unsplash.com/photo-1595855759920-86582396756a?auto=format&fit=crop&w=640&q=75"
+                alt="Freshly harvested organic vegetables sorted in crates"
+              />
+              <h3>2. FPO Grading Hub</h3>
+              <p>Weighed on calibrated digital bridges with instant farmer receipt slips.</p>
+            </article>
+
+            <article class="timeline-card">
+              <!-- REPLACE IMAGE: Organic produce packing -->
+              <img
+                class="timeline-img"
+                loading="lazy"
+                src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=640&q=75"
+                alt="Fresh organic produce packed in boxes"
+              />
+              <h3>3. Zero-Plastic Crates</h3>
+              <p>Packed in breathable ventilated boxes by crop lot and moisture grade.</p>
+            </article>
+
+            <article class="timeline-card">
+              <!-- REPLACE IMAGE: Direct market delivery -->
+              <img
+                class="timeline-img"
+                loading="lazy"
+                src="https://images.unsplash.com/photo-1488459716781-31db52582fe9?auto=format&fit=crop&w=640&q=75"
+                alt="Fresh local market basket ready for buyers"
+              />
+              <h3>4. Direct Delivery</h3>
+              <p>Dispatched to Pune, Mumbai, and Nagpur buyers within 36 hours of harvest.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SECTION 3: OUR CROPS (Cursor-Tilt Cards + Shared-Element Detail + Calendar)
+           =================================================================== -->
+      <section id="crops" class="crops-stage" data-bg="#e3ebe4">
+        <div class="container">
+          <span class="season-pill" style="background: rgba(111, 174, 61, 0.2); color: #2b5012">
+            Stage 04 • Harvest Showcase
+          </span>
+          <h2
+            class="grow-headline"
+            style="font-size: clamp(1.9rem, 4vw, 3rem); margin-top: 0.8rem"
+            data-i18n="crops_title"
+          >
+            Seasonal Maharashtra harvests, graded &amp; ready.
+          </h2>
+          <p data-i18n="crops_sub">
+            Click any harvest card to inspect moisture, origin cluster, and wholesale or box pricing.
+          </p>
+
+          <div class="crops-grid">
+            <article
+              class="crop-card tilt-card"
+              data-crop-id="onion"
+              data-crop-name="Lasalgaon Red Onion (Grade A)"
+              data-crop-price="₹2,560 / Quintal • ₹420 / 12kg Box"
+              data-crop-origin="Nashik FPO Cluster • 55mm+ Cured Bulbs"
+              data-crop-desc="Sun-cured 21 days for strong shelf life, zero sprouting, and direct FPO farm-gate traceability."
+              data-crop-img="https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?auto=format&fit=crop&w=700&q=75"
+            >
+              <!-- REPLACE IMAGE: Red Onions -->
+              <img
+                class="crop-photo"
+                loading="lazy"
+                src="https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?auto=format&fit=crop&w=700&q=75"
+                alt="Fresh cured red onions from Nashik"
+              />
+              <div class="crop-body">
+                <h3>Lasalgaon Red Onion</h3>
+                <p>Nashik Cluster • 55mm+ Export Grade</p>
+                <span class="crop-price">₹420 / 12kg Box</span>
+                <button type="button" class="btn btn-sprout inspect-crop-btn">
+                  Inspect harvest details
+                </button>
+              </div>
+            </article>
+
+            <article
+              class="crop-card tilt-card"
+              data-crop-id="millet"
+              data-crop-name="Satara Golden Jawar & Bajra Millet"
+              data-crop-price="₹3,450 / Quintal • ₹640 / 10kg Box"
+              data-crop-origin="Satara Dryland Co-op • Unpolished & Stone-Cleaned"
+              data-crop-desc="Rain-fed heirloom millets harvested in October, stone-cleaned without chemical bleaching."
+              data-crop-img="https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=700&q=75"
+            >
+              <!-- REPLACE IMAGE: Organic Millets / Grains -->
+              <img
+                class="crop-photo"
+                loading="lazy"
+                src="https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=700&q=75"
+                alt="Golden millet and grain harvest"
+              />
+              <div class="crop-body">
+                <h3>Satara Golden Millet</h3>
+                <p>Satara Cluster • Rain-fed Heirloom</p>
+                <span class="crop-price">₹640 / 10kg Box</span>
+                <button type="button" class="btn btn-sprout inspect-crop-btn">
+                  Inspect harvest details
+                </button>
+              </div>
+            </article>
+
+            <article
+              class="crop-card tilt-card"
+              data-crop-id="tur"
+              data-crop-name="Latur Red Tur Dal (Unpolished)"
+              data-crop-price="₹9,920 / Quintal • ₹890 / 5kg Box"
+              data-crop-origin="Latur Pulse Collective • Zero Oil Polish"
+              data-crop-desc="Slow-milled on traditional chakkis by our women-led FPO unit in Latur for rich aroma."
+              data-crop-img="https://images.unsplash.com/photo-1515543904379-3d757afe72e4?auto=format&fit=crop&w=700&q=75"
+            >
+              <!-- REPLACE IMAGE: Pulses / Lentils -->
+              <img
+                class="crop-photo"
+                loading="lazy"
+                src="https://images.unsplash.com/photo-1515543904379-3d757afe72e4?auto=format&fit=crop&w=700&q=75"
+                alt="Unpolished pulses and lentils"
+              />
+              <div class="crop-body">
+                <h3>Latur Unpolished Tur Dal</h3>
+                <p>Latur Cluster • Chakki-Milled</p>
+                <span class="crop-price">₹890 / 5kg Box</span>
+                <button type="button" class="btn btn-sprout inspect-crop-btn">
+                  Inspect harvest details
+                </button>
+              </div>
+            </article>
+          </div>
+
+          <!-- Seasonal Crop Calendar (hover/tap fills month with colour) -->
+          <div class="calendar-box" aria-label="Seasonal crop calendar">
+            <h3 style="font-size: 1.4rem">Seasonal Crop Calendar (Hover or Tap a Month)</h3>
+            <div class="calendar-months" id="crop-calendar">
+              <button
+                type="button"
+                class="month-cell is-active"
+                style="--month-color: #6fae3d"
+                data-info="January: Rabi Onion curing & Chickpea pod-fill across Nashik & Latur."
+              >
+                <span class="month-name">Jan</span><span class="month-crop">Rabi Onion</span>
+              </button>
+              <button
+                type="button"
+                class="month-cell"
+                style="--month-color: #e0a526"
+                data-info="February: Tur Dal milling & Golden Wheat harvest begins."
+              >
+                <span class="month-name">Feb</span><span class="month-crop">Tur &amp; Wheat</span>
+              </button>
+              <button
+                type="button"
+                class="month-cell"
+                style="--month-color: #e0a526"
+                data-info="March: Summer Onion peak harvest & Chana bulk FPO pools."
+              >
+                <span class="month-name">Mar</span><span class="month-crop">Chana &amp; Onion</span>
+              </button>
+              <button
+                type="button"
+                class="month-cell"
+                data-dark="true"
+                style="--month-color: #4a3426"
+                data-info="April: Deep summer ploughing & green manure cover preparation."
+              >
+                <span class="month-name">Apr</span><span class="month-crop">Soil Rest</span>
+              </button>
+              <button
+                type="button"
+                class="month-cell"
+                data-dark="true"
+                style="--month-color: #4a3426"
+                data-info="May: Compost spreading & heirloom Kharif seed selection."
+              >
+                <span class="month-name">May</span><span class="month-crop">Seed Prep</span>
+              </button>
+              <button
+                type="button"
+                class="month-cell"
+                data-dark="true"
+                style="--month-color: #2c6e8f"
+                data-info="June: Monsoon arrives — Kharif Soybean, Millet & Tur sowing."
+              >
+                <span class="month-name">Jun</span><span class="month-crop">Kharif Sowing</span>
+              </button>
+              <button
+                type="button"
+                class="month-cell"
+                data-dark="true"
+                style="--month-color: #2c6e8f"
+                data-info="July: Active Sahyadri monsoon — contour rain harvesting & weeding."
+              >
+                <span class="month-name">Jul</span><span class="month-crop">Monsoon Growth</span>
+              </button>
+              <button
+                type="button"
+                class="month-cell"
+                style="--month-color: #6fae3d"
+                data-info="August: Lush vegetative canopy & bio-foliar nutrition."
+              >
+                <span class="month-name">Aug</span><span class="month-crop">Canopy Peak</span>
+              </button>
+              <button
+                type="button"
+                class="month-cell"
+                style="--month-color: #6fae3d"
+                data-info="September: Millet ear-head formation & Kharif Tomato harvest."
+              >
+                <span class="month-name">Sep</span><span class="month-crop">Tomato &amp; Millet</span>
+              </button>
+              <button
+                type="button"
+                class="month-cell"
+                style="--month-color: #e0a526"
+                data-info="October: Golden Kharif harvest — Soybean & Bajra bulk dispatches."
+              >
+                <span class="month-name">Oct</span><span class="month-crop">Soybean &amp; Bajra</span>
+              </button>
+              <button
+                type="button"
+                class="month-cell"
+                style="--month-color: #e0a526"
+                data-info="November: Red Nashik Onion & fresh winter vegetable boxes."
+              >
+                <span class="month-name">Nov</span><span class="month-crop">Red Onion</span>
+              </button>
+              <button
+                type="button"
+                class="month-cell"
+                style="--month-color: #6fae3d"
+                data-info="December: Fresh Tur pods, Rabi wheat sowing & holiday harvest boxes."
+              >
+                <span class="month-name">Dec</span><span class="month-crop">Winter Harvest</span>
+              </button>
+            </div>
+            <div class="month-detail" id="calendar-readout" aria-live="polite">
+              January: Rabi Onion curing &amp; Chickpea pod-fill across Nashik &amp; Latur.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SECTION 4: FARMERS BEHIND IT + Harvest Counters
+           =================================================================== -->
+      <section id="farmers" class="farmers-stage" data-bg="#e3ebe4">
+        <div class="container">
+          <span class="season-pill" style="background: rgba(74, 52, 38, 0.14); color: #322117">
+            Collective Strength • Maharashtra
+          </span>
+          <h2
+            class="grow-headline"
+            style="font-size: clamp(1.9rem, 4vw, 3rem); margin-top: 0.8rem"
+            data-i18n="farmers_title"
+          >
+            The growers behind every harvest box.
+          </h2>
+
+          <!-- Harvest Counters (count up once when visible) -->
+          <div class="counters-grid" id="harvest-counters">
+            <div class="counter-card">
+              <div class="counter-num" data-target="3850" data-suffix="+">0</div>
+              <p><strong>Certified Acres</strong> under regenerative soil care</p>
+            </div>
+            <div class="counter-card">
+              <div class="counter-num" data-target="1420" data-suffix="+">0</div>
+              <p><strong>Co-op Farmers</strong> receiving direct bank payouts</p>
+            </div>
+            <div class="counter-card">
+              <div class="counter-num" data-target="6200" data-suffix=" T">0</div>
+              <p><strong>Annual Tonnes</strong> traded transparently without intermediaries</p>
+            </div>
+          </div>
+
+          <div class="farmers-grid">
+            <article class="farmer-card">
+              <!-- REPLACE IMAGE: Farmer portrait 1 -->
+              <img
+                class="farmer-photo"
+                loading="lazy"
+                src="https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=640&q=75"
+                alt="Farmer inspecting crop leaves in Maharashtra field"
+              />
+              <div class="farmer-body">
+                <h3>Vilas Pawar • Nashik</h3>
+                <p>Leads 180 onion growers pooling cured Grade-A lots for 18% higher net returns.</p>
+              </div>
+            </article>
+
+            <article class="farmer-card">
+              <!-- REPLACE IMAGE: Farmer portrait 2 -->
+              <img
+                class="farmer-photo"
+                loading="lazy"
+                src="https://images.unsplash.com/photo-1523741543316-beb7fc7023d8?auto=format&fit=crop&w=640&q=75"
+                alt="Woman farmer tending sunlit millet field"
+              />
+              <div class="farmer-body">
+                <h3>Kavita Jadhav • Satara</h3>
+                <p>Coordinates women-led millet seed saving and residue-free grain cleaning.</p>
+              </div>
+            </article>
+
+            <article class="farmer-card">
+              <!-- REPLACE IMAGE: Farmer portrait 3 -->
+              <img
+                class="farmer-photo"
+                loading="lazy"
+                src="https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=640&q=75"
+                alt="Freshly harvested produce basket held in field"
+              />
+              <div class="farmer-body">
+                <h3>Ramesh Patidar • Latur</h3>
+                <p>Manages digital weighment and transparent moisture assay at our Latur pulse hub.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SECTION 5: PRICES, ORDERING & CONTACT (Millet Gold Market Stage)
+           =================================================================== -->
+      <section id="order" class="market-stage" data-bg="#e0a526">
+        <div class="container">
+          <span class="season-pill" style="background: rgba(50, 33, 23, 0.16); color: #1d1611">
+            Stage 05 • Harvest Market
+          </span>
+          <h2
+            class="grow-headline"
+            style="font-size: clamp(1.9rem, 4vw, 3rem); margin-top: 0.8rem"
+            data-i18n="market_title"
+          >
+            Transparent harvest prices &amp; direct ordering.
+          </h2>
+
+          <div class="order-layout">
+            <div class="price-table-card">
+              <h3>This Week’s Co-op Rates (Maharashtra)</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Produce</th>
+                    <th>Unit</th>
+                    <th>Home Box</th>
+                    <th>Wholesale / Quintal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Lasalgaon Red Onion</strong></td>
+                    <td>12 kg / 100 kg</td>
+                    <td>₹420</td>
+                    <td>₹2,560</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Satara Golden Millet</strong></td>
+                    <td>10 kg / 100 kg</td>
+                    <td>₹640</td>
+                    <td>₹3,450</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Latur Unpolished Tur Dal</strong></td>
+                    <td>5 kg / 100 kg</td>
+                    <td>₹890</td>
+                    <td>₹9,920</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Mixed Seasonal Harvest Box</strong></td>
+                    <td>15 kg Crate</td>
+                    <td>₹780</td>
+                    <td>Custom Quote</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <form class="order-form-card" id="whatsapp-order-form">
+              <h3>Order a Harvest Box or Request a Quote</h3>
+              <div class="field-group">
+                <label for="buyer-type">I am a</label>
+                <select id="buyer-type">
+                  <option value="Home Buyer">Home Buyer (Family Box)</option>
+                  <option value="Distributor / Retailer">Distributor / Retailer (Bulk Lot)</option>
+                  <option value="Farmer">Farmer (Join the Co-op)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="crop-choice">Select Crop / Box</label>
+                <select id="crop-choice">
+                  <option value="Lasalgaon Red Onion (12kg Box - ₹420)">
+                    Lasalgaon Red Onion (12kg Box - ₹420)
+                  </option>
+                  <option value="Satara Golden Millet (10kg Box - ₹640)">
+                    Satara Golden Millet (10kg Box - ₹640)
+                  </option>
+                  <option value="Latur Unpolished Tur Dal (5kg Box - ₹890)">
+                    Latur Unpolished Tur Dal (5kg Box - ₹890)
+                  </option>
+                  <option value="Mixed Seasonal Harvest Box (15kg - ₹780)">
+                    Mixed Seasonal Harvest Box (15kg - ₹780)
+                  </option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="qty-input">Quantity (Boxes or Quintals)</label>
+                <input id="qty-input" type="number" min="1" value="2" required />
+              </div>
+              <div class="field-group">
+                <label for="city-input">Delivery City / Taluka</label>
+                <input id="city-input" type="text" placeholder="e.g. Pune, Nashik, Mumbai" required />
+              </div>
+
+              <button type="submit" class="btn btn-gold magnetic-btn" style="width: 100%">
+                Order a box on WhatsApp
+              </button>
+            </form>
+          </div>
+
+          <div id="contact" class="contact-strip">
+            <div>
+              <h3>MANDISETU Cooperative Aggregation Desk • Pune &amp; Nashik</h3>
+              <p>
+                <!-- REPLACE ADDRESS & PHONE HERE -->
+                Gultekdi Agri Hub, Pune 411037 • Direct WhatsApp Desk: +91 98765 43210
+              </p>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.75rem">
+              <a
+                id="direct-whatsapp-link"
+                href="https://wa.me/919876543210?text=Namaste%20MANDISETU%2C%20I%20would%20like%20to%20request%20a%20harvest%20quote."
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-sprout"
+              >
+                Request a distributor quote
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      MANDISETU Farmer Cooperative • Maharashtra, India • Grown in living soil, priced transparently.
+    </footer>
+
+    <!-- Shared-Element Product Detail Modal -->
+    <div
+      class="detail-backdrop"
+      id="crop-detail-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="detail-title"
+    >
+      <div class="detail-modal" id="crop-detail-modal">
+        <img id="detail-img" src="" alt="" />
+        <div class="detail-modal-body">
+          <p id="detail-origin" style="font-size: 0.8rem; font-weight: 700; color: #2c6e8f"></p>
+          <h3 id="detail-title" style="font-size: 1.6rem; margin: 0.3rem 0"></h3>
+          <p id="detail-price" class="crop-price"></p>
+          <p id="detail-desc"></p>
+          <div style="display: flex; gap: 0.75rem; margin-top: 1.25rem; flex-wrap: wrap">
+            <a id="detail-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-gold">
+              Order this harvest on WhatsApp
+            </a>
+            <button type="button" id="close-detail-btn" class="btn btn-outline">
+              Close harvest details
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        /* =================================================================
+           CONFIGURATION — REPLACE WHATSAPP NUMBER & TRANSLATIONS HERE
+           ================================================================= */
+        const WHATSAPP_NUMBER = '919876543210'; // Replace with country code + 10-digit number
+
+        const I18N = {
+          en: {
+            nav_crops: 'Our Crops',
+            nav_grow: 'How We Grow',
+            nav_farmers: 'Farmers Behind It',
+            nav_order: 'Prices & Ordering',
+            nav_contact: 'Contact',
+            hero_pill: 'Stage 01 • Sowing • Maharashtra FPO Collective',
+            hero_title: 'One living season, directly from Maharashtra’s soil.',
+            hero_sub:
+              'MANDISETU connects 1,400+ smallholder farmers across Nashik, Satara, and Latur with buyers and distributors — transparent farm-gate prices, organic produce boxes, and zero hidden middlemen.',
+            cta_order_box: 'Order a box',
+            cta_join_coop: 'Join the co-op',
+            monsoon_pill: 'Stage 02 • Sahyadri Monsoon • June – September',
+            monsoon_title: 'Rain-fed roots, zero synthetic sprays.',
+            monsoon_desc:
+              'When the Sahyadri monsoon breaks in June, contour trenches capture every drop. Our member farms enrich soil microbiology with jeevamrut and trap crops.',
+            timeline_title: 'From black basalt soil to your kitchen in 36 hours.',
+            crops_title: 'Seasonal Maharashtra harvests, graded & ready.',
+            crops_sub:
+              'Click any harvest card to inspect moisture, origin cluster, and wholesale or box pricing.',
+            farmers_title: 'The growers behind every harvest box.',
+            market_title: 'Transparent harvest prices & direct ordering.',
+          },
+          mr: {
+            nav_crops: 'आमची पिके',
+            nav_grow: 'आम्ही कसे पिकवतो',
+            nav_farmers: 'शेतकरी सहकारी',
+            nav_order: 'दर आणि ऑर्डर',
+            nav_contact: 'संपर्क',
+            hero_pill: 'टप्पा ०१ • पेरणी • महाराष्ट्र शेतकरी सहकार',
+            hero_title: 'एका जिवंत हंगामाची कथा, थेट महाराष्ट्राच्या मातीतून.',
+            hero_sub:
+              'मंडीसेतू नाशिक, सातारा आणि लातूरमधील १,४००+ शेतकऱ्यांना थेट खरेदीदारांशी जोडते — पारदर्शक दर आणि सेंद्रिय शेतीमाल बॉक्स.',
+            cta_order_box: 'बॉक्स ऑर्डर करा',
+            cta_join_coop: 'सहकारात सामील व्हा',
+            monsoon_pill: 'टप्पा ०२ • सह्याद्री मान्सून • जून – सप्टेंबर',
+            monsoon_title: 'पावसावर पोसलेली मुळे, रसायनमुक्त शेती.',
+            monsoon_desc:
+              'जूनमध्ये मान्सून सुरू झाल्यावर उतार चर प्रत्येक थेंब जमिनीत मुरवतात आणि जीवामृतामुळे माती समृद्ध राहते.',
+            timeline_title: 'काळ्या कसदार मातीतून ३६ तासांत तुमच्या स्वयंपाकघरात.',
+            crops_title: 'हंगामी महाराष्ट्रीय पिके, प्रतवारीसह तयार.',
+            crops_sub: 'पीक तपशील आणि दर पाहण्यासाठी कोणत्याही कार्डवर क्लिक करा.',
+            farmers_title: 'प्रत्येक बॉक्समागील कष्टाळू शेतकरी.',
+            market_title: 'पारदर्शक हंगामी दर आणि थेट ऑर्डर.',
+          },
+          hi: {
+            nav_crops: 'हमारी फसलें',
+            nav_grow: 'हमारी खेती',
+            nav_farmers: 'हमारे किसान',
+            nav_order: 'भाव और ऑर्डर',
+            nav_contact: 'संपर्क',
+            hero_pill: 'चरण 01 • बुवाई • महाराष्ट्र किसान सहकार',
+            hero_title: 'एक पूरा जीवंत मौसम, सीधे महाराष्ट्र की मिट्टी से।',
+            hero_sub:
+              'मंडीसेतु नासिक, सतारा और लातूर के 1,400+ किसानों को सीधे खरीदारों से जोड़ता है — पारदर्शी भाव और ताजे जैविक बॉक्स।',
+            cta_order_box: 'बॉक्स ऑर्डर करें',
+            cta_join_coop: 'सहकार से जुड़ें',
+            monsoon_pill: 'चरण 02 • सह्याद्री मानसून • जून – सितंबर',
+            monsoon_title: 'बारिश से सिंची जड़ें, बिना रासायनिक छिड़काव।',
+            monsoon_desc:
+              'जून में मानसून आते ही मेड़ और खाइयाँ पानी सहेजती हैं और जीवामृत मिट्टी को उपजाऊ बनाता है।',
+            timeline_title: 'काली मिट्टी से 36 घंटों में सीधे आपकी रसोई तक।',
+            crops_title: 'महाराष्ट्र की मौसमी फसलें, ग्रेड की हुई।',
+            crops_sub: 'विवरण और भाव देखने के लिए किसी भी फसल कार्ड पर क्लिक करें।',
+            farmers_title: 'हर हार्वेस्ट बॉक्स के पीछे के किसान।',
+            market_title: 'पारदर्शी भाव और सीधा ऑर्डर।',
+          },
+        };
+
+        document.querySelectorAll('.lang-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const lang = btn.getAttribute('data-lang');
+            document.querySelectorAll('.lang-btn').forEach((b) => {
+              b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+            });
+            const dict = I18N[lang] || I18N.en;
+            document.querySelectorAll('[data-i18n]').forEach((el) => {
+              const key = el.getAttribute('data-i18n');
+              if (dict[key]) el.textContent = dict[key];
+            });
+          });
+        });
+
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+
+        /* =================================================================
+           1. HEADLINE VARIABLE WEIGHT GROWTH & BACKGROUND SEASON SHIFT
+           ================================================================= */
+        const headlineObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) entry.target.classList.add('is-grown');
+            });
+          },
+          { threshold: 0.25 },
+        );
+        document.querySelectorAll('.grow-headline').forEach((h) => headlineObserver.observe(h));
+
+        const stageObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const bg = entry.target.getAttribute('data-bg');
+                if (bg) document.body.style.backgroundColor = bg;
+              }
+            });
+          },
+          { threshold: 0.35 },
+        );
+        document.querySelectorAll('[data-bg]').forEach((sec) => stageObserver.observe(sec));
+
+        /* =================================================================
+           2. MONSOON CANVAS RAIN (Active ONLY while monsoon section is visible)
+           ================================================================= */
+        const monsoonSection = document.getElementById('monsoon');
+        const rainCanvas = document.getElementById('monsoon-canvas');
+        const ctx = rainCanvas.getContext('2d');
+        let rainRaf = null;
+        let drops = [];
+
+        function resizeRain() {
+          rainCanvas.width = monsoonSection.clientWidth;
+          rainCanvas.height = monsoonSection.clientHeight;
+          drops = Array.from({ length: 75 }, () => ({
+            x: Math.random() * rainCanvas.width,
+            y: Math.random() * rainCanvas.height,
+            len: 12 + Math.random() * 14,
+            speed: 5 + Math.random() * 5,
+          }));
+        }
+
+        function drawRain() {
+          ctx.clearRect(0, 0, rainCanvas.width, rainCanvas.height);
+          ctx.strokeStyle = 'rgba(227, 235, 228, 0.36)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          for (const d of drops) {
+            ctx.moveTo(d.x, d.y);
+            ctx.lineTo(d.x - 2, d.y + d.len);
+            d.y += d.speed;
+            d.x -= 0.7;
+            if (d.y > rainCanvas.height) {
+              d.y = -d.len;
+              d.x = Math.random() * rainCanvas.width;
+            }
+          }
+          ctx.stroke();
+          rainRaf = requestAnimationFrame(drawRain);
+        }
+
+        if (!reducedMotion) {
+          resizeRain();
+          window.addEventListener('resize', resizeRain, { passive: true });
+          const rainObserver = new IntersectionObserver(
+            (entries) => {
+              const visible = entries[0]?.isIntersecting;
+              if (visible && !rainRaf) {
+                drawRain();
+              } else if (!visible && rainRaf) {
+                cancelAnimationFrame(rainRaf);
+                rainRaf = null;
+                ctx.clearRect(0, 0, rainCanvas.width, rainCanvas.height);
+              }
+            },
+            { threshold: 0.05 },
+          );
+          rainObserver.observe(monsoonSection);
+        }
+
+        /* =================================================================
+           3. HARVEST COUNTERS (Count up once when visible)
+           ================================================================= */
+        const countersWrap = document.getElementById('harvest-counters');
+        let countedOnce = false;
+        const counterObserver = new IntersectionObserver(
+          (entries) => {
+            if (!entries[0]?.isIntersecting || countedOnce) return;
+            countedOnce = true;
+            countersWrap.querySelectorAll('.counter-num').forEach((el) => {
+              const target = Number(el.getAttribute('data-target') || '0');
+              const suffix = el.getAttribute('data-suffix') || '';
+              if (reducedMotion) {
+                el.textContent = target.toLocaleString('en-IN') + suffix;
+                return;
+              }
+              const start = performance.now();
+              const dur = 1100;
+              function step(now) {
+                const p = Math.min(1, (now - start) / dur);
+                const val = Math.round(target * (1 - Math.pow(1 - p, 3)));
+                el.textContent = val.toLocaleString('en-IN') + suffix;
+                if (p < 1) requestAnimationFrame(step);
+              }
+              requestAnimationFrame(step);
+            });
+          },
+          { threshold: 0.3 },
+        );
+        counterObserver.observe(countersWrap);
+
+        /* =================================================================
+           4. PRODUCT CARD CURSOR TILT (Disabled on touch devices)
+           ================================================================= */
+        if (!isTouch && !reducedMotion) {
+          document.querySelectorAll('.tilt-card').forEach((card) => {
+            card.addEventListener('mousemove', (e) => {
+              const rect = card.getBoundingClientRect();
+              const x = (e.clientX - rect.left) / rect.width - 0.5;
+              const y = (e.clientY - rect.top) / rect.height - 0.5;
+              card.style.transform = `perspective(800px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 7).toFixed(2)}deg) translateY(-4px)`;
+            });
+            card.addEventListener('mouseleave', () => {
+              card.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg) translateY(0)';
+            });
+          });
+        }
+
+        /* =================================================================
+           5. MAGNETIC CTA BUTTON
+           ================================================================= */
+        if (!isTouch && !reducedMotion) {
+          document.querySelectorAll('.magnetic-btn').forEach((btn) => {
+            btn.addEventListener('mousemove', (e) => {
+              const r = btn.getBoundingClientRect();
+              const dx = (e.clientX - (r.left + r.width / 2)) * 0.18;
+              const dy = (e.clientY - (r.top + r.height / 2)) * 0.18;
+              btn.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+            });
+            btn.addEventListener('mouseleave', () => {
+              btn.style.transform = 'translate(0, 0)';
+            });
+          });
+        }
+
+        /* =================================================================
+           6. SHARED-ELEMENT FLIP DETAIL EXPANSION FOR CROP CARDS
+           ================================================================= */
+        const backdrop = document.getElementById('crop-detail-backdrop');
+        const modal = document.getElementById('crop-detail-modal');
+        const closeBtn = document.getElementById('close-detail-btn');
+
+        document.querySelectorAll('.inspect-crop-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const card = btn.closest('.crop-card');
+            const rect = card.getBoundingClientRect();
+
+            document.getElementById('detail-img').src = card.dataset.cropImg;
+            document.getElementById('detail-img').alt = card.dataset.cropName;
+            document.getElementById('detail-title').textContent = card.dataset.cropName;
+            document.getElementById('detail-price').textContent = card.dataset.cropPrice;
+            document.getElementById('detail-origin').textContent = card.dataset.cropOrigin;
+            document.getElementById('detail-desc').textContent = card.dataset.cropDesc;
+            document.getElementById('detail-whatsapp').href =
+              `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Namaste MANDISETU, I want to order: ' + card.dataset.cropName)}`;
+
+            backdrop.classList.add('is-open');
+            closeBtn.focus();
+
+            if (!reducedMotion) {
+              const mRect = modal.getBoundingClientRect();
+              const dx = rect.left + rect.width / 2 - (mRect.left + mRect.width / 2);
+              const dy = rect.top + rect.height / 2 - (mRect.top + mRect.height / 2);
+              const sx = Math.max(0.4, rect.width / mRect.width);
+              const sy = Math.max(0.4, rect.height / mRect.height);
+
+              modal.animate(
+                [
+                  { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 0.4 },
+                  { transform: 'translate(0, 0) scale(1, 1)', opacity: 1 },
+                ],
+                { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+              );
+            }
+          });
+        });
+
+        function closeDetail() {
+          backdrop.classList.remove('is-open');
+        }
+        closeBtn.addEventListener('click', closeDetail);
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) closeDetail();
+        });
+
+        /* =================================================================
+           7. SEASONAL CROP CALENDAR (Hover & Tap)
+           ================================================================= */
+        const readout = document.getElementById('calendar-readout');
+        document.querySelectorAll('.month-cell').forEach((cell) => {
+          const activate = () => {
+            document.querySelectorAll('.month-cell').forEach((c) => c.classList.remove('is-active'));
+            cell.classList.add('is-active');
+            readout.textContent = cell.dataset.info;
+          };
+          cell.addEventListener('mouseenter', activate);
+          cell.addEventListener('click', activate);
+        });
+
+        /* =================================================================
+           8. WHATSAPP ORDER FORM
+           ================================================================= */
+        document.getElementById('whatsapp-order-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const role = document.getElementById('buyer-type').value;
+          const crop = document.getElementById('crop-choice').value;
+          const qty = document.getElementById('qty-input').value;
+          const city = document.getElementById('city-input').value;
+
+          const msg = `Namaste MANDISETU Co-op!%0AI am a: ${encodeURIComponent(role)}%0AOrder/Quote: ${encodeURIComponent(qty)} x ${encodeURIComponent(crop)}%0ACity/Taluka: ${encodeURIComponent(city)}`;
+          window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank', 'noopener');
+        });
+
+        /* =================================================================
+           9. GSAP SCROLLTRIGGER SIGNATURE ANIMATIONS
+           ================================================================= */
+        window.addEventListener('load', () => {
+          if (reducedMotion || typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
+            return;
+          }
+          gsap.registerPlugin(ScrollTrigger);
+
+          // Prepare SVG root paths + headline underline path
+          const roots = document.querySelectorAll('.root-path');
+          roots.forEach((p) => {
+            const len = p.getTotalLength();
+            gsap.set(p, { strokeDasharray: len, strokeDashoffset: len });
+          });
+
+          const underline = document.getElementById('headline-underline-path');
+          const uLen = underline.getTotalLength();
+          gsap.set(underline, { strokeDasharray: uLen, strokeDashoffset: uLen });
+          gsap.set('#hero-sprout', { scaleY: 0.25, opacity: 0.35 });
+
+          const heroTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: '#hero',
+              start: 'top top',
+              end: 'bottom 45%',
+              scrub: true,
+            },
+          });
+
+          heroTl
+            .to('#hero-sprout', { scaleY: 1, opacity: 1, duration: 1 }, 0)
+            .to(roots, { strokeDashoffset: 0, stagger: 0.08, duration: 1 }, 0)
+            .to(underline, { strokeDashoffset: 0, duration: 1 }, 0.15);
+
+          // Horizontal Farm-to-Table Timeline (scroll sideways while scrolling down)
+          const track = document.getElementById('horizontal-timeline');
+          const getScrollDist = () => Math.max(0, track.scrollWidth - window.innerWidth + 48);
+
+          if (getScrollDist() > 40) {
+            gsap.to(track, {
+              x: () => -getScrollDist(),
+              ease: 'none',
+              scrollTrigger: {
+                trigger: '.timeline-section',
+                pin: true,
+                scrub: true,
+                end: () => '+=' + getScrollDist(),
+                invalidateOnRefresh: true,
+              },
+            });
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
