@@ -42,6 +42,7 @@ export function PriceExplorer() {
   const [data, setData] = useState<PricesPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [offlineUsed, setOfflineUsed] = useState(false);
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
   const [stateFilter, setStateFilter] = useState('All');
   const [districtFilter, setDistrictFilter] = useState('All');
@@ -55,18 +56,26 @@ export function PriceExplorer() {
 
   const loadPrices = () => {
     setLoading(true);
+    setFetchError(null);
     fetch('/api/prices')
-      .then((res) => res.json())
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`Price feed HTTP ${res.status}`);
+        return (await res.json()) as PricesPayload;
+      })
       .then((payload: PricesPayload) => {
         setData(payload);
         setOfflineUsed(false);
         window.localStorage.setItem('mandisetu_last_prices', JSON.stringify(payload));
       })
-      .catch(() => {
+      .catch((err) => {
         const cached = window.localStorage.getItem('mandisetu_last_prices');
         if (cached) {
           setData(JSON.parse(cached) as PricesPayload);
           setOfflineUsed(true);
+        } else {
+          setFetchError(
+            err instanceof Error ? err.message : 'Unable to fetch mandi prices. Please retry.',
+          );
         }
       })
       .finally(() => {
@@ -220,6 +229,41 @@ export function PriceExplorer() {
         </span>
       </div>
 
+      {data && (
+        <div
+          data-testid="price-source-timestamp"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-agri-500/20 bg-agri-500/5 px-4 py-2 text-xs"
+        >
+          <span>
+            <strong>Source:</strong> {data.sourceLabel}{' '}
+            {data.isDemoData ? '(Demo Fallback Active)' : '(Live Upstream Feed)'}
+          </span>
+          <span className="opacity-80">
+            <strong>Last Updated:</strong>{' '}
+            {new Date(data.lastUpdated).toLocaleString('en-IN', {
+              dateStyle: 'medium',
+              timeStyle: 'short',
+            })}
+          </span>
+        </div>
+      )}
+
+      {fetchError && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-xs font-semibold text-rose-700 dark:text-rose-200"
+        >
+          <span>API Error: {fetchError}</span>
+          <button
+            type="button"
+            onClick={loadPrices}
+            className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-500"
+          >
+            Retry Feed
+          </button>
+        </div>
+      )}
+
       {data?.isDemoData && <DemoDataBanner reason={data.fallbackReason} />}
       {offlineUsed && (
         <div className="rounded-xl border border-saffron-500/40 bg-saffron-500/15 px-4 py-2 text-xs font-semibold">
@@ -370,8 +414,27 @@ export function PriceExplorer() {
         </div>
       )}
 
-      {/* Table or Cards */}
-      {viewMode === 'table' ? (
+      {/* Table, Cards, or Empty State */}
+      {filteredPrices.length === 0 ? (
+        <div className="glass-card rounded-3xl p-8 text-center text-sm space-y-3">
+          <p className="font-bold">No mandi quotes match your current filter selection.</p>
+          <p className="text-xs opacity-75">
+            Try switching State, District, Commodity, or Grade back to All.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setStateFilter('All');
+              setDistrictFilter('All');
+              setCommodityFilter('All');
+              setGradeFilter('All');
+            }}
+            className="rounded-xl bg-agri-600 px-4 py-2 text-xs font-bold text-white hover:bg-agri-500"
+          >
+            Reset All Filters
+          </button>
+        </div>
+      ) : viewMode === 'table' ? (
         <div className="glass-card overflow-hidden rounded-2xl">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm" data-testid="price-comparison-table">

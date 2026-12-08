@@ -177,5 +177,21 @@ describe('Google OAuth Helpers, Onboarding Tokens & Security Sanitizers', () => 
     );
     expect(await verifySessionToken(token)).not.toBeNull();
     expect(await verifySessionToken(`${token}tampered`)).toBeNull();
+
+    // Expired session & onboarding tokens must fail verification
+    const originalNow = Date.now;
+    try {
+      Date.now = () => originalNow() + 6 * 24 * 60 * 60 * 1000;
+      expect(await verifySessionToken(token)).toBeNull();
+      const onboardingTok = await signOnboardingToken({
+        uid: 'google_exp',
+        email: 'exp@gmail.com',
+        authMode: 'google',
+      });
+      Date.now = () => originalNow() + 10 * 24 * 60 * 60 * 1000;
+      expect(await verifyOnboardingToken(onboardingTok)).toBeNull();
+    } finally {
+      Date.now = originalNow;
+    }
   });
 });

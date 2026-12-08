@@ -1,10 +1,17 @@
 import { Suspense } from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { GoogleLoginCard } from '@/components/auth/GoogleLoginCard';
 import { isGoogleOAuthConfigured } from '@/lib/env';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'Sign In',
+  description:
+    'Sign in to MANDISETU with Google OAuth or Demo Farmer access to explore live mandi prices, Net Realization Estimator, Gemini AI advisor, FPO pools, Year Finance, and Dairy Mode.',
+};
 
 export default function LoginPage() {
   const googleOAuthEnabled = isGoogleOAuthConfigured();

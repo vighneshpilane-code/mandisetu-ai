@@ -54,14 +54,14 @@ export function SimpleModeView() {
     {
       href: '/dashboard/finance',
       title: t.nav.finance,
-      desc: 'Track annual crop + dairy income, costs & profit (Apr–Mar)',
+      desc: t.simpleMode.financeDesc,
       icon: CalendarRange,
       gradient: 'from-amber-600 to-orange-700',
     },
     {
       href: '/dashboard/dairy',
       title: t.nav.dairy,
-      desc: 'Calculate Fat/SNF milk payout, herd yield & fodder ration',
+      desc: t.simpleMode.dairyDesc,
       icon: Milk,
       gradient: 'from-sky-600 to-indigo-700',
     },

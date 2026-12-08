@@ -5,6 +5,9 @@ import { POST as postSession } from '@/app/api/auth/session/route';
 import { POST as postRecommend } from '@/app/api/ai/recommend/route';
 import { POST as postChat } from '@/app/api/ai/chat/route';
 import { GET as getHealth } from '@/app/api/health/route';
+import { GET as getGoogleCallback } from '@/app/api/auth/google/callback/route';
+import { middleware } from '@/middleware';
+import { NextRequest } from 'next/server';
 import { GET as getMe, PATCH as patchMe } from '@/app/api/auth/me/route';
 import { POST as postLogout } from '@/app/api/auth/logout/route';
 import { GET as getOrders } from '@/app/api/orders/route';
@@ -415,5 +418,38 @@ describe('API Route Handlers Integration', () => {
     expect(weatherRes.status).toBe(200);
     const weatherBody = await weatherRes.json();
     expect(weatherBody.district).toBe('Nashik');
+  });
+
+  it('middleware enforces auth & blocks unauthorized/expired access, and Google callback validates state', async () => {
+    const unauthApi = await middleware(new NextRequest('http://localhost/api/orders'));
+    expect(unauthApi.status).toBe(401);
+
+    const badCookieReq = new NextRequest('http://localhost/dashboard/prices', {
+      headers: { cookie: 'mandisetu_session=invalid.tampered' },
+    });
+    const unauthPage = await middleware(badCookieReq);
+    expect(unauthPage.status).toBe(307);
+    expect(unauthPage.headers.get('location')).toContain('/login?next=%2Fdashboard%2Fprices');
+
+    const validTok = await signSessionToken(mockUser, 'google');
+    const validReq = new NextRequest('http://localhost/dashboard/prices', {
+      headers: { cookie: `mandisetu_session=${validTok}` },
+    });
+    const okNext = await middleware(validReq);
+    expect(okNext.status).toBe(200);
+
+    // Callback without code -> missing_oauth_code redirect
+    const cbMissing = await getGoogleCallback(
+      new NextRequest('http://localhost/api/auth/google/callback'),
+    );
+    expect(cbMissing.status).toBe(307);
+    expect(cbMissing.headers.get('location')).toContain('error=missing_oauth_code');
+
+    // Callback with error=access_denied
+    const cbDenied = await getGoogleCallback(
+      new NextRequest('http://localhost/api/auth/google/callback?error=access_denied'),
+    );
+    expect(cbDenied.status).toBe(307);
+    expect(cbDenied.headers.get('location')).toContain('error=access_denied');
   });
 });

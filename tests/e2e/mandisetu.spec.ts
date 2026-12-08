@@ -8,6 +8,9 @@ test.describe('MANDISETU Full User Journey & Accessibility', () => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1, name: /MANDISETU/i })).toBeVisible();
     await expect(page.getByTestId('hero-login-cta')).toBeVisible();
+    await expect(page.getByTestId('current-season-pill')).toBeVisible();
+    await page.getByTestId('calendar-region-select').selectOption('Punjab & Haryana');
+    await expect(page.getByTestId('calendar-region-info')).toContainText(/Punjab & Haryana/i);
     await expect(page.getByTestId('qr-code-box')).toBeVisible();
     await expect(page.locator('[data-testid="qr-code-box"] svg')).toBeVisible();
 
@@ -24,6 +27,7 @@ test.describe('MANDISETU Full User Journey & Accessibility', () => {
     // 1. Middleware redirects unauthenticated /dashboard visit to /login
     await page.goto('/dashboard');
     await expect(page).toHaveURL(/\/login/);
+    await expect(page.getByTestId('auth-mode-badge')).toBeVisible();
     await expect(page.getByTestId('email-signin-btn')).toBeVisible();
 
     // Check login page accessibility
@@ -61,6 +65,7 @@ test.describe('MANDISETU Full User Journey & Accessibility', () => {
     // 4. Market Price Intelligence & Comparison
     await page.goto('/dashboard/prices');
     await expect(page.getByTestId('price-explorer')).toBeVisible();
+    await expect(page.getByTestId('price-source-timestamp')).toBeVisible();
     await expect(page.getByTestId('demo-data-banner')).toBeVisible();
     await expect(page.getByTestId('price-comparison-table')).toBeVisible();
     await page.getByTestId('filter-commodity').selectOption('Soybean');
@@ -183,6 +188,8 @@ test.describe('MANDISETU Full User Journey & Accessibility', () => {
     await page.goto('/crop-guide#onion');
     await expect(page.getByRole('heading', { name: 'Onion' })).toBeVisible();
     await expect(page.getByTestId('qr-code-box')).toBeVisible();
+    await page.getByTestId('filter-in-season-now').click();
+    await page.getByTestId('filter-in-season-now').click();
     await page.getByTestId('crop-guide-search').fill('Turmeric');
     await page.getByTestId('crop-chip-turmeric').click();
     await expect(page.getByRole('heading', { name: 'Turmeric' })).toBeVisible();

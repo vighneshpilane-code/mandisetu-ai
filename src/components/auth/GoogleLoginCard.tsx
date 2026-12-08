@@ -224,16 +224,30 @@ export function GoogleLoginCard({ googleOAuthEnabled = false }: { googleOAuthEna
 
   return (
     <div className="glass-card mx-auto w-full max-w-lg rounded-3xl p-6 shadow-glass sm:p-8">
-      <div className="mb-6 flex items-center gap-3">
-        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-agri-600 to-harvest-500 text-white shadow">
-          <Sprout className="h-6 w-6" />
-        </span>
-        <div>
-          <h1 className="font-display text-2xl font-extrabold">MANDISETU Google Sign In</h1>
-          <p className="text-xs opacity-75">
-            Sign in with your Gmail / Google account — no OTP required
-          </p>
+      <div className="mb-6 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-agri-600 to-harvest-500 text-white shadow">
+            <Sprout className="h-6 w-6" />
+          </span>
+          <div>
+            <h1 className="font-display text-2xl font-extrabold">MANDISETU Sign In</h1>
+            <p className="text-xs opacity-75">
+              {oauthReady
+                ? 'Verified Google OAuth 2.0 active — with optional Judge Demo login'
+                : 'Google OAuth unconfigured — Judge & Farmer Demo Preview active'}
+            </p>
+          </div>
         </div>
+        <span
+          data-testid="auth-mode-badge"
+          className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider ${
+            oauthReady
+              ? 'border border-agri-400/50 bg-agri-500/20 text-agri-200'
+              : 'border border-harvest-400/50 bg-harvest-500/20 text-harvest-200'
+          }`}
+        >
+          {oauthReady ? 'Google OAuth Ready' : 'DEMO Auth Mode'}
+        </span>
       </div>
 
       {error && (
@@ -247,11 +261,56 @@ export function GoogleLoginCard({ googleOAuthEnabled = false }: { googleOAuthEna
 
       {step === 'signin' && (
         <div className="space-y-5">
+          {oauthReady && (
+            <>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => void handleGoogleOAuthSignIn()}
+                data-testid="google-signin-btn"
+                className="touch-target flex w-full items-center justify-center gap-3 rounded-2xl bg-white px-6 py-3.5 text-base font-bold text-slate-900 shadow-xl transition hover:bg-slate-100 disabled:opacity-60"
+              >
+                <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="#4285F4"
+                    d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
+                  />
+                  <path
+                    fill="#EA4335"
+                    d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.91 6.72-4.91z"
+                  />
+                </svg>
+                <span>Continue with Google (OAuth)</span>
+              </button>
+
+              <div className="relative flex items-center py-1">
+                <div className="flex-grow border-t border-agri-500/25" />
+                <span className="mx-3 text-xs font-semibold uppercase opacity-60">
+                  or demo email
+                </span>
+                <div className="flex-grow border-t border-agri-500/25" />
+              </div>
+            </>
+          )}
+
           <form onSubmit={handleEmailSignIn} className="space-y-4">
             <div>
-              <label htmlFor="email-input" className="block text-sm font-semibold">
-                Gmail / Email Address
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="email-input" className="block text-sm font-semibold">
+                  Gmail / Email Address
+                </label>
+                <span className="rounded bg-harvest-500/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-harvest-700 dark:text-harvest-200">
+                  DEMO LOGIN
+                </span>
+              </div>
               <div className="mt-2 flex items-center rounded-2xl border border-agri-500/35 bg-white/80 px-4 py-1 dark:bg-agri-950/60">
                 <Mail className="mr-2.5 h-4 w-4 text-harvest-500" aria-hidden="true" />
                 <input
@@ -274,67 +333,40 @@ export function GoogleLoginCard({ googleOAuthEnabled = false }: { googleOAuthEna
               data-testid="email-signin-btn"
               className="touch-target flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-agri-600 to-agri-700 px-6 py-3.5 text-base font-bold text-white shadow-lg transition hover:from-agri-500 hover:to-agri-600 disabled:opacity-60"
             >
-              <span>{loading ? 'Signing in…' : 'Sign in with Gmail / Email'}</span>
+              <span>{loading ? 'Signing in…' : 'Sign in with Demo Email'}</span>
               <ArrowRight className="h-5 w-5" />
             </button>
           </form>
 
-          <div className="relative flex items-center py-1">
-            <div className="flex-grow border-t border-agri-500/25" />
-            <span className="mx-3 text-xs font-semibold uppercase opacity-60">or</span>
-            <div className="flex-grow border-t border-agri-500/25" />
-          </div>
-
-          {oauthReady ? (
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => void handleGoogleOAuthSignIn()}
-              data-testid="google-signin-btn"
-              className="touch-target flex w-full items-center justify-center gap-3 rounded-2xl bg-white px-6 py-3.5 text-base font-bold text-slate-900 shadow-xl transition hover:bg-slate-100 disabled:opacity-60"
-            >
-              <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  fill="#4285F4"
-                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
-                />
-                <path
-                  fill="#EA4335"
-                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.91 6.72-4.91z"
-                />
-              </svg>
-              <span>Continue with Google (OAuth)</span>
-            </button>
-          ) : (
+          {!oauthReady && (
             <div className="space-y-3 rounded-2xl border border-harvest-500/30 bg-harvest-500/10 p-4 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-extrabold uppercase tracking-wider text-harvest-700 dark:text-harvest-300">
+                  DEMO / Judge Quick Access
+                </span>
+                <span className="rounded bg-harvest-500/25 px-2 py-0.5 text-[10px] font-bold">
+                  No SMS OTP
+                </span>
+              </div>
               <button
                 type="button"
                 onClick={() => setEmailInput('ramesh.farmer@gmail.com')}
                 data-testid="fill-demo-email-btn"
                 className="touch-target w-full rounded-xl bg-harvest-500 px-4 py-2.5 text-sm font-extrabold text-agri-950 transition hover:bg-harvest-400"
               >
-                Use Sample Gmail (ramesh.farmer@gmail.com)
+                Use Sample Demo Gmail (ramesh.farmer@gmail.com)
               </button>
               <p className="opacity-85">
-                <strong>Want the real Google Consent popup?</strong> Add{' '}
-                <code>GOOGLE_CLIENT_ID</code> &amp; <code>GOOGLE_CLIENT_SECRET</code> in{' '}
-                <code>.env.local</code> (Authorized Redirect URI:{' '}
-                <code>/api/auth/google/callback</code>) and restart the server.
+                Real Google Consent OAuth activates automatically when <code>GOOGLE_CLIENT_ID</code>{' '}
+                &amp; <code>GOOGLE_CLIENT_SECRET</code> (Redirect URI:{' '}
+                <code>/api/auth/google/callback</code>) are configured in production env vars.
               </p>
             </div>
           )}
 
           <p className="flex items-center justify-center gap-1.5 text-center text-xs opacity-75">
             <ShieldCheck className="h-4 w-4 text-agri-500" />
-            Secured with httpOnly signed session cookies
+            Secured with HMAC-signed httpOnly session cookies (5-day TTL)
           </p>
         </div>
       )}

@@ -20,8 +20,18 @@ function seasonDotColor(season: CropGuideItem['season']): string {
 }
 
 export function CropGuideQrStudio({ compactHeading = false }: { compactHeading?: boolean }) {
+  const currentMonth = new Date().getMonth();
+  const activeSeason =
+    currentMonth >= 5 && currentMonth <= 9
+      ? 'Kharif'
+      : currentMonth === 3 || currentMonth === 4
+        ? 'Zaid'
+        : 'Rabi';
+
   const [activeId, setActiveId] = useState<string>(INDIA_CROPS[0]!.id);
   const [categoryFilter, setCategoryFilter] = useState<CropCategory | 'All'>('All');
+  const [inSeasonOnly, setInSeasonOnly] = useState(false);
+  const [regionFilter, setRegionFilter] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [qrMode, setQrMode] = useState<'text' | 'link'>('text');
   const [hostedUrl, setHostedUrl] = useState('https://mandisetu.app/crop-guide');
@@ -52,6 +62,19 @@ export function CropGuideQrStudio({ compactHeading = false }: { compactHeading?:
     const q = searchQuery.trim().toLowerCase();
     return INDIA_CROPS.filter((c) => {
       if (categoryFilter !== 'All' && c.category !== categoryFilter) return false;
+      if (
+        inSeasonOnly &&
+        !c.sowMonths.includes(currentMonth) &&
+        !c.harvestMonths.includes(currentMonth)
+      ) {
+        return false;
+      }
+      if (
+        regionFilter !== 'All' &&
+        !c.majorStates.toLowerCase().includes(regionFilter.toLowerCase())
+      ) {
+        return false;
+      }
       if (!q) return true;
       return (
         c.name.toLowerCase().includes(q) ||
@@ -60,7 +83,7 @@ export function CropGuideQrStudio({ compactHeading = false }: { compactHeading?:
         c.season.toLowerCase().includes(q)
       );
     });
-  }, [categoryFilter, searchQuery]);
+  }, [categoryFilter, inSeasonOnly, currentMonth, regionFilter, searchQuery]);
 
   const crop = useMemo(
     () => INDIA_CROPS.find((c) => c.id === activeId) ?? INDIA_CROPS[0]!,
@@ -172,14 +195,50 @@ export function CropGuideQrStudio({ compactHeading = false }: { compactHeading?:
           </div>
         </div>
 
-        {/* Category Pills */}
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Crop categories">
+        {/* Category, Current Month Season & Region Filter Pills */}
+        <div
+          className="flex flex-wrap items-center gap-1.5"
+          role="group"
+          aria-label="Crop categories and seasonal filter"
+        >
           <button
             type="button"
-            onClick={() => setCategoryFilter('All')}
-            aria-pressed={categoryFilter === 'All'}
+            onClick={() => setInSeasonOnly(!inSeasonOnly)}
+            aria-pressed={inSeasonOnly}
+            data-testid="filter-in-season-now"
             className={`rounded-full border px-3 py-1.5 text-xs font-bold transition ${
-              categoryFilter === 'All'
+              inSeasonOnly
+                ? 'border-[#2c6e8f] bg-[#2c6e8f] text-white shadow'
+                : 'border-[#2c6e8f]/40 bg-[#2c6e8f]/10 text-[#1d4e68] dark:text-[#7ec6eb]'
+            }`}
+          >
+            In Season Now ({CROP_GUIDE_MONTHS[currentMonth]} • {activeSeason})
+          </button>
+          <select
+            aria-label="Filter crops by state or region"
+            data-testid="crop-region-select"
+            value={regionFilter}
+            onChange={(e) => setRegionFilter(e.target.value)}
+            className="h-8 rounded-full border border-agri-500/30 bg-white/80 px-3 text-xs font-bold text-[#1d1611] dark:bg-agri-950/70 dark:text-white"
+          >
+            <option value="All">All Regions</option>
+            <option value="Maharashtra">Maharashtra</option>
+            <option value="MP">Madhya Pradesh</option>
+            <option value="Punjab">Punjab</option>
+            <option value="UP">Uttar Pradesh</option>
+            <option value="Karnataka">Karnataka</option>
+            <option value="Gujarat">Gujarat</option>
+          </select>
+          <button
+            type="button"
+            onClick={() => {
+              setCategoryFilter('All');
+              setInSeasonOnly(false);
+              setRegionFilter('All');
+            }}
+            aria-pressed={categoryFilter === 'All' && !inSeasonOnly && regionFilter === 'All'}
+            className={`rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+              categoryFilter === 'All' && !inSeasonOnly && regionFilter === 'All'
                 ? 'border-[#4a3426] bg-[#4a3426] text-white'
                 : 'border-agri-500/25 bg-white/60 text-[#1d1611] dark:bg-agri-950/60 dark:text-white'
             }`}

@@ -6,13 +6,18 @@ export interface TranslationBundle {
   nav: {
     overview: string;
     prices: string;
+    marketplace: string;
+    cropGuide: string;
     calculator: string;
     advisor: string;
+    advisory: string;
     pools: string;
     buyers: string;
     orders: string;
     finance: string;
     dairy: string;
+    admin: string;
+    profile: string;
     logout: string;
     login: string;
   };
@@ -32,6 +37,8 @@ export interface TranslationBundle {
     joinGroupDesc: string;
     myOrders: string;
     myOrdersDesc: string;
+    financeDesc: string;
+    dairyDesc: string;
     switchToSimple: string;
     switchToAdvanced: string;
   };
@@ -72,13 +79,18 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
     nav: {
       overview: 'Dashboard',
       prices: 'Mandi Prices',
+      marketplace: 'Crop Marketplace',
+      cropGuide: 'Crop Guide & QR',
       calculator: 'Net Calculator',
       advisor: 'Gemini AI Advisor',
+      advisory: 'Weather & Schemes',
       pools: 'Collective Pools',
       buyers: 'Verified Buyers',
       orders: 'Orders & Tracking',
       finance: 'Year Finance',
       dairy: 'Dairy Mode',
+      admin: 'Admin Analytics',
+      profile: 'Profile & Settings',
       logout: 'Sign Out',
       login: 'Sign in with Google',
     },
@@ -99,6 +111,8 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       joinGroupDesc: 'Sell together in an FPO pool for better price',
       myOrders: 'My Orders',
       myOrdersDesc: 'Track offers, pickup & bank payment',
+      financeDesc: 'Track annual crop + dairy income, costs & profit (Apr–Mar)',
+      dairyDesc: 'Calculate Fat/SNF milk payout, herd yield & fodder ration',
       switchToSimple: 'Simple Mode',
       switchToAdvanced: 'Advanced Mode',
     },
@@ -138,13 +152,18 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
     nav: {
       overview: 'डैशबोर्ड',
       prices: 'मंडी भाव',
+      marketplace: 'फसल बाज़ार',
+      cropGuide: 'फसल गाइड और QR',
       calculator: 'शुद्ध लाभ कैलकुलेटर',
       advisor: 'जेमिनी AI सलाहकार',
+      advisory: 'मौसम और योजनाएं',
       pools: 'सामूहिक पूल (FPO)',
       buyers: 'सत्यापित खरीदार',
       orders: 'ऑर्डर ट्रैकिंग',
       finance: 'वार्षिक वित्त (साल)',
       dairy: 'डेयरी मोड',
+      admin: 'एडमिन विश्लेषण',
+      profile: 'प्रोफ़ाइल और सेटिंग्स',
       logout: 'लॉग आउट',
       login: 'Google से लॉगिन',
     },
@@ -164,6 +183,8 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       joinGroupDesc: 'बेहतर दाम के लिए FPO समूह में साथ बेचें',
       myOrders: 'मेरे ऑर्डर',
       myOrdersDesc: 'ऑर्डर, पिकअप और बैंक भुगतान ट्रैक करें',
+      financeDesc: 'पूरे साल (अप्रैल–मार्च) की खेती और डेयरी आय-खर्च का हिसाब रखें',
+      dairyDesc: 'दूध Fat/SNF दर, पशु उत्पादन और चारा राशन की गणना करें',
       switchToSimple: 'सरल मोड',
       switchToAdvanced: 'एडवांस मोड',
     },
@@ -202,13 +223,18 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
     nav: {
       overview: 'डॅशबोर्ड',
       prices: 'बाजार भाव',
+      marketplace: 'पीक बाजारपेठ',
+      cropGuide: 'पीक मार्गदर्शक व QR',
       calculator: 'निव्वळ नफा कॅल्क्युलेटर',
       advisor: 'जेमिनी AI सल्लागार',
+      advisory: 'हवामान आणि योजना',
       pools: 'सामूहिक गट (FPO)',
       buyers: 'प्रमाणित खरेदीदार',
       orders: 'ऑर्डर ट्रॅकिंग',
       finance: 'वार्षिक वित्त (वर्ष)',
       dairy: 'डेअरी मोड',
+      admin: 'प्रशासक विश्लेषण',
+      profile: 'प्रोफाइल आणि सेटिंग्ज',
       logout: 'लॉग आउट',
       login: 'Google ने लॉगिन',
     },
@@ -228,6 +254,8 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       joinGroupDesc: 'चांगल्या दरासाठी FPO गटासोबत एकत्र विक्री करा',
       myOrders: 'माझ्या ऑर्डर',
       myOrdersDesc: 'ऑर्डर, पिकअप आणि बँक पेमेंट स्थिती पहा',
+      financeDesc: 'संपूर्ण वर्षाचे (एप्रिल–मार्च) पीक व डेअरी उत्पन्न, खर्च आणि निव्वळ नफा पहा',
+      dairyDesc: 'दूध Fat/SNF दर, जनावरांचे उत्पादन आणि चारा प्रमाण मोजा',
       switchToSimple: 'सोपा मोड',
       switchToAdvanced: 'प्रगत मोड',
     },

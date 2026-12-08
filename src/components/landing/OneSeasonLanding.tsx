@@ -56,88 +56,180 @@ const CROPS: CropShowcaseItem[] = [
 const CALENDAR_MONTHS = [
   {
     month: 'Jan',
-    crop: 'Rabi Onion',
+    season: 'Rabi',
+    crop: 'Rabi Onion & Wheat',
     color: '#6fae3d',
     dark: false,
-    info: 'January: Rabi Onion curing & Chickpea pod-fill across Nashik & Latur.',
+    info: 'January (Rabi Peak): Rabi Onion curing, Chana pod-fill, and Mustard bloom.',
+    regionalFocus: {
+      Maharashtra: 'Lasalgaon/Nashik Rabi Onion curing & Latur Gram vegetative growth.',
+      'Madhya Pradesh': 'Malwa Wheat crown-root irrigation & Sagar Gram flowering.',
+      'Punjab & Haryana': 'Ludhiana Wheat tillering & Karnal Mustard protection from frost.',
+      'Southern India': 'Kaveri/Krishna Rabi Paddy maturity & Guntur Chilly early picking.',
+    },
   },
   {
     month: 'Feb',
+    season: 'Rabi',
     crop: 'Tur & Wheat',
     color: '#e0a526',
     dark: false,
-    info: 'February: Tur Dal milling & Golden Wheat harvest begins.',
+    info: 'February (Rabi Maturity): Tur Dal milling & Golden Wheat grain filling.',
+    regionalFocus: {
+      Maharashtra: 'Latur Unpolished Tur Dal harvest & Pune Pomegranate Bahar care.',
+      'Madhya Pradesh': 'Indore Malwi Wheat maturity & Neemuch Coriander/Garlic drying.',
+      'Punjab & Haryana': 'Punjab Wheat milky grain stage & Aloo digging preparation.',
+      'Southern India': 'Telangana Maize harvest & Tamil Nadu Groundnut pod development.',
+    },
   },
   {
     month: 'Mar',
+    season: 'Rabi',
     crop: 'Chana & Onion',
     color: '#e0a526',
     dark: false,
-    info: 'March: Summer Onion peak harvest & Chana bulk FPO pools.',
+    info: 'March (Rabi Harvest): Summer Onion peak harvest & Chana bulk FPO pools.',
+    regionalFocus: {
+      Maharashtra: 'Nashik Red & Rangda Onion grading + Marathwada Gram procurement.',
+      'Madhya Pradesh': 'Ujjain Sharbati Wheat & Vidisha/Sehore Chana mandi arrivals peak.',
+      'Punjab & Haryana': 'Haryana Mustard harvesting & early Kinnow pruning.',
+      'Southern India': 'Kolar Tomato Zaid nursery & Andhra Mango fruit-set care.',
+    },
   },
   {
     month: 'Apr',
-    crop: 'Soil Rest',
+    season: 'Zaid',
+    crop: 'Soil Rest & Zaid',
     color: '#4a3426',
     dark: true,
-    info: 'April: Deep summer ploughing & green manure cover preparation.',
+    info: 'April (Zaid): Deep summer ploughing, Moong sowing & storage onion curing.',
+    regionalFocus: {
+      Maharashtra: 'Konkan Alphonso/Banana irrigation & Nashik Chawl onion storage.',
+      'Madhya Pradesh': 'Summer Moong sowing & deep summer ploughing in Indore/Ujjain.',
+      'Punjab & Haryana': 'Baisakhi Wheat combine harvest & paddy stubble soil Incorporation.',
+      'Southern India': 'Irrigated Summer Groundnut & Watermelon/Muskmelon dispatches.',
+    },
   },
   {
     month: 'May',
-    crop: 'Seed Prep',
+    season: 'Zaid',
+    crop: 'Seed Prep & Zaid',
     color: '#4a3426',
     dark: true,
-    info: 'May: Compost spreading & heirloom Kharif seed selection.',
+    info: 'May (Zaid Peak): Compost spreading, Zaid Moong picking & heirloom seed prep.',
+    regionalFocus: {
+      Maharashtra: 'Pre-monsoon Cotton/Soybean ridge prep & Zaid Green Gram picking.',
+      'Madhya Pradesh': 'Summer Moong harvest & certified JS-9560 Soybean seed testing.',
+      'Punjab & Haryana': 'Sathi Moong harvest & DSR/Paddy nursery bed preparation.',
+      'Southern India': 'Pre-monsoon Ragi land prep & Idukki Spices shade regulation.',
+    },
   },
   {
     month: 'Jun',
+    season: 'Kharif',
     crop: 'Kharif Sowing',
     color: '#2c6e8f',
     dark: true,
-    info: 'June: Monsoon arrives — Kharif Soybean, Millet & Tur sowing.',
+    info: 'June (Kharif Sowing): Monsoon arrives — Kharif Soybean, Millet & Tur sowing.',
+    regionalFocus: {
+      Maharashtra: 'Vidarbha & Marathwada Soybean, Tur & Cotton sowing after 75mm rain.',
+      'Madhya Pradesh': 'Malwa/Dewas Soybean sowing with Rhizobium seed treatment.',
+      'Punjab & Haryana': 'Basmati & Paddy transplanting and Kharif Maize sowing.',
+      'Southern India': 'Karnataka Ragi/Maize sowing & Kerala Pepper vine planting.',
+    },
   },
   {
     month: 'Jul',
+    season: 'Kharif',
     crop: 'Monsoon Growth',
     color: '#2c6e8f',
     dark: true,
-    info: 'July: Active Sahyadri monsoon — contour rain harvesting & weeding.',
+    info: 'July (Monsoon Growth): Active monsoon — drainage checks, hoeing & top-dressing.',
+    regionalFocus: {
+      Maharashtra: 'Kharif Onion transplanting & Marathwada Soybean/Tur intercultivation.',
+      'Madhya Pradesh': 'Soybean weeding at 20–25 DAS & foliar pest scouting.',
+      'Punjab & Haryana': 'AWD alternate wetting-drying in Paddy to cut 25% water usage.',
+      'Southern India': 'Telangana Cotton vegetative care & Tamil Nadu Sugarcane earthing up.',
+    },
   },
   {
     month: 'Aug',
+    season: 'Kharif',
     crop: 'Canopy Peak',
     color: '#6fae3d',
     dark: false,
-    info: 'August: Lush vegetative canopy & bio-foliar nutrition.',
+    info: 'August (Kharif Growth): Lush vegetative canopy, flowering & pest monitoring.',
+    regionalFocus: {
+      Maharashtra: 'Satara Bajra/Jowar grain initiation & Nashik Kharif Tomato picking.',
+      'Madhya Pradesh': 'Soybean R3–R5 pod filling & whitefly monitoring.',
+      'Punjab & Haryana': 'Paddy panicle initiation & Cotton bollworm pheromone traps.',
+      'Southern India': 'Kolar/Chikkaballapur Tomato & Maize silk stage care.',
+    },
   },
   {
     month: 'Sep',
+    season: 'Kharif',
     crop: 'Tomato & Millet',
     color: '#6fae3d',
     dark: false,
-    info: 'September: Millet ear-head formation & Kharif Tomato harvest.',
+    info: 'September (Late Kharif): Millet ear-head maturity & Kharif Tomato harvest.',
+    regionalFocus: {
+      Maharashtra: 'Satara Golden Millet harvest & Pune/Nashik Kharif Onion early lots.',
+      'Madhya Pradesh': 'Early Soybean pod yellowing & moisture dry-down checks.',
+      'Punjab & Haryana': 'Early Basmati grain hardening & potato seedbed prep.',
+      'Southern India': 'Nizamabad Turmeric rhizome bulking & Karnataka Groundnut pulling.',
+    },
   },
   {
     month: 'Oct',
+    season: 'Kharif',
     crop: 'Soybean & Bajra',
     color: '#e0a526',
     dark: false,
-    info: 'October: Golden Kharif harvest — Soybean & Bajra bulk dispatches.',
+    info: 'October (Kharif Harvest): Golden Kharif harvest — Soybean, Paddy & Bajra dispatches.',
+    regionalFocus: {
+      Maharashtra: 'Latur Soybean arrivals peak & Rabi Jowar/Chana zero-till sowing starts.',
+      'Madhya Pradesh': 'Indore/Ujjain Soybean threshing & early Wheat field prep.',
+      'Punjab & Haryana': 'Basmati/Paddy mandi arrivals & Happy Seeder Wheat sowing.',
+      'Southern India': 'Northeast monsoon Ragi nursery & Tamil Nadu Samba paddy care.',
+    },
   },
   {
     month: 'Nov',
-    crop: 'Red Onion',
+    season: 'Rabi',
+    crop: 'Red Onion & Wheat',
     color: '#e0a526',
     dark: false,
-    info: 'November: Red Nashik Onion & fresh winter vegetable boxes.',
+    info: 'November (Rabi Sowing): Red Nashik Onion arrivals & timely Rabi Wheat/Gram sowing.',
+    regionalFocus: {
+      Maharashtra: 'Nashik Red Onion & Rabi Onion nursery transplant + Latur Tur pod set.',
+      'Madhya Pradesh': 'Sehore/Indore Wheat & Gram optimal sowing window (1–25 Nov).',
+      'Punjab & Haryana': 'Punjab HD-3086 Wheat sowing & Kinnow winter orchard harvest.',
+      'Southern India': 'Guntur/Khammam Chilly fruiting & Telangana Rabi Maize sowing.',
+    },
   },
   {
     month: 'Dec',
-    crop: 'Winter Harvest',
+    season: 'Rabi',
+    crop: 'Winter Harvest & Rabi',
     color: '#6fae3d',
     dark: false,
-    info: 'December: Fresh Tur pods, Rabi wheat sowing & holiday harvest boxes.',
+    info: 'December (Rabi Active): Fresh Tur pods, Rabi Wheat crown-root care & Mustard.',
+    regionalFocus: {
+      Maharashtra: 'Fresh Latur Tur arrival, Satara/Solapur Rabi Jowar & Nashik Red Onion.',
+      'Madhya Pradesh': 'CRI irrigation in Rabi Wheat (21 DAS) & Indore Garlic bulb bulking.',
+      'Punjab & Haryana': 'Winter Pea/Cauliflower arrivals & Mustard aphid scouting.',
+      'Southern India': 'Tamil Nadu Sugarcane crushing & Kerala/Karnataka Arecanut/Coffee picking.',
+    },
   },
+];
+
+type CalendarRegion = 'Maharashtra' | 'Madhya Pradesh' | 'Punjab & Haryana' | 'Southern India';
+const CALENDAR_REGIONS: CalendarRegion[] = [
+  'Maharashtra',
+  'Madhya Pradesh',
+  'Punjab & Haryana',
+  'Southern India',
 ];
 
 export function OneSeasonLanding() {
@@ -148,7 +240,9 @@ export function OneSeasonLanding() {
   const timelineWrapRef = useRef<HTMLElement | null>(null);
   const timelineTrackRef = useRef<HTMLDivElement | null>(null);
 
-  const [activeMonth, setActiveMonth] = useState(0);
+  const currentMonthIdx = new Date().getMonth();
+  const [activeMonth, setActiveMonth] = useState(currentMonthIdx);
+  const [activeRegion, setActiveRegion] = useState<CalendarRegion>('Maharashtra');
   const [selectedCrop, setSelectedCrop] = useState<CropShowcaseItem | null>(null);
   const [buyerType, setBuyerType] = useState('Home Buyer');
   const [cropChoice, setCropChoice] = useState('Lasalgaon Red Onion (12kg Box - ₹420)');
@@ -628,14 +722,47 @@ export function OneSeasonLanding() {
             ))}
           </div>
 
-          {/* 12-Month Seasonal Crop Calendar */}
+          {/* 12-Month Seasonal Crop Calendar (Date & Region Aware) */}
           <div className="rounded-3xl border border-[#4a3426]/15 bg-white/95 p-6 shadow-sm">
-            <h3 className="font-display text-2xl font-extrabold">
-              Seasonal Crop Calendar (Hover or Tap a Month)
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="font-display text-2xl font-extrabold">Seasonal Crop Calendar</h3>
+                  <span
+                    data-testid="current-season-pill"
+                    className="rounded-full bg-[#4f8f2a]/15 px-3 py-1 text-xs font-extrabold text-[#2b5012]"
+                  >
+                    Today: {CALENDAR_MONTHS[currentMonthIdx]?.month} •{' '}
+                    {CALENDAR_MONTHS[currentMonthIdx]?.season} Season
+                  </span>
+                </div>
+                <p className="mt-1 text-xs opacity-75">
+                  Hover or tap any month and switch region to view sowing &amp; harvest activities.
+                </p>
+              </div>
+
+              <label className="text-xs font-bold">
+                Region Focus
+                <select
+                  aria-label="Seasonal calendar region"
+                  data-testid="calendar-region-select"
+                  value={activeRegion}
+                  onChange={(e) => setActiveRegion(e.target.value as CalendarRegion)}
+                  className="ml-2 h-10 rounded-xl border border-[#4a3426]/25 bg-[#e3ebe4]/60 px-3 text-xs font-bold"
+                >
+                  {CALENDAR_REGIONS.map((region) => (
+                    <option key={region} value={region}>
+                      {region}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
             <div className="mt-4 grid grid-cols-3 gap-2.5 sm:grid-cols-6">
               {CALENDAR_MONTHS.map((m, idx) => {
                 const isActive = activeMonth === idx;
+                const isToday = currentMonthIdx === idx;
                 return (
                   <button
                     key={m.month}
@@ -646,20 +773,34 @@ export function OneSeasonLanding() {
                       backgroundColor: isActive ? m.color : 'rgba(227, 235, 228, 0.7)',
                       color: isActive && m.dark ? '#f6f8f5' : '#1d1611',
                     }}
-                    className="touch-target rounded-2xl border border-[#4a3426]/20 p-3 text-left transition"
+                    className={`touch-target rounded-2xl border p-3 text-left transition ${
+                      isToday ? 'ring-2 ring-[#4a3426]' : 'border-[#4a3426]/20'
+                    }`}
                   >
-                    <span className="block text-sm font-extrabold">{m.month}</span>
-                    <span className="block text-xs opacity-85">{m.crop}</span>
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-sm font-extrabold">{m.month}</span>
+                      {isToday && (
+                        <span className="rounded bg-[#1d1611]/15 px-1.5 py-0.5 text-[9px] font-extrabold uppercase">
+                          Now
+                        </span>
+                      )}
+                    </div>
+                    <span className="block text-[11px] opacity-85">{m.crop}</span>
                   </button>
                 );
               })}
             </div>
-            <p
+            <div
               aria-live="polite"
-              className="mt-4 rounded-xl bg-[#4a3426]/10 px-4 py-3 text-sm font-semibold text-[#1d1611]"
+              data-testid="calendar-region-info"
+              className="mt-4 space-y-1 rounded-xl bg-[#4a3426]/10 px-4 py-3 text-sm text-[#1d1611]"
             >
-              {CALENDAR_MONTHS[activeMonth]?.info}
-            </p>
+              <p className="font-bold">{CALENDAR_MONTHS[activeMonth]?.info}</p>
+              <p className="text-xs font-semibold text-[#2b5012]">
+                {activeRegion} Regional Action:{' '}
+                {CALENDAR_MONTHS[activeMonth]?.regionalFocus[activeRegion]}
+              </p>
+            </div>
           </div>
 
           {/* Embedded Interactive Crop Guide & Scannable QR Code System */}
@@ -677,24 +818,33 @@ export function OneSeasonLanding() {
          ================================================================= */}
       <section className="bg-[#e0a526] px-4 py-16 text-[#1d1611]">
         <div className="mx-auto max-w-7xl space-y-12">
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div className="rounded-3xl border border-[#4a3426]/20 bg-white/90 p-6">
-              <p className="font-display text-4xl font-extrabold text-[#4a3426]">
-                <CountUpNumber value={3850} suffix="+" />
-              </p>
-              <p className="mt-1 text-sm font-semibold">Certified Acres under regenerative care</p>
-            </div>
-            <div className="rounded-3xl border border-[#4a3426]/20 bg-white/90 p-6">
-              <p className="font-display text-4xl font-extrabold text-[#4a3426]">
-                <CountUpNumber value={1420} suffix="+" />
-              </p>
-              <p className="mt-1 text-sm font-semibold">Co-op Farmers receiving direct payouts</p>
-            </div>
-            <div className="rounded-3xl border border-[#4a3426]/20 bg-white/90 p-6">
-              <p className="font-display text-4xl font-extrabold text-[#4a3426]">
-                <CountUpNumber value={6200} suffix=" T" />
-              </p>
-              <p className="mt-1 text-sm font-semibold">Annual Tonnes traded transparently</p>
+          <div className="space-y-3">
+            <p className="text-center text-xs font-extrabold uppercase tracking-wider text-[#1d1611]/85">
+              Verified Platform Dataset Scope (Demo Market Feeds Active Unless API Keys Are Set)
+            </p>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="rounded-3xl border border-[#4a3426]/20 bg-white/90 p-6">
+                <p className="font-display text-4xl font-extrabold text-[#4a3426]">
+                  <CountUpNumber value={24} suffix="+" />
+                </p>
+                <p className="mt-1 text-sm font-semibold">
+                  Indian Crops Covered with Offline QR Guides
+                </p>
+              </div>
+              <div className="rounded-3xl border border-[#4a3426]/20 bg-white/90 p-6">
+                <p className="font-display text-4xl font-extrabold text-[#4a3426]">
+                  <CountUpNumber value={10} />
+                </p>
+                <p className="mt-1 text-sm font-semibold">States Benchmarked in Agmarknet Schema</p>
+              </div>
+              <div className="rounded-3xl border border-[#4a3426]/20 bg-white/90 p-6">
+                <p className="font-display text-4xl font-extrabold text-[#4a3426]">
+                  <CountUpNumber value={3} />
+                </p>
+                <p className="mt-1 text-sm font-semibold">
+                  Farmer Languages (EN / हिन्दी / मराठी) + Voice
+                </p>
+              </div>
             </div>
           </div>
 
