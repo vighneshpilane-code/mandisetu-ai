@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { handleApiError, AppError } from '@/lib/errors';
 import { checkRateLimit, getClientIdentifier } from '@/lib/security/rate-limit';
 import { sanitizeText } from '@/lib/security/sanitize';
+import { getServerSession } from '@/lib/security/session';
 import { fetchMarketPrices } from '@/lib/data/agmarknet';
 import { generateMarketRecommendation } from '@/lib/ai/client';
 import { SupportedLanguageSchema } from '@/types';
@@ -18,6 +19,11 @@ const RecommendRequestSchema = z.object({
 
 export async function POST(request: Request) {
   try {
+    const session = await getServerSession();
+    if (!session) {
+      throw new AppError('Authentication required for AI recommendations.', 401, 'UNAUTHORIZED');
+    }
+
     const clientIp = getClientIdentifier(request);
     const rate = checkRateLimit(`ai-recommend:${clientIp}`, 30, 60_000);
     if (!rate.allowed) {
@@ -28,6 +34,7 @@ export async function POST(request: Request) {
     const commodity = sanitizeText(body.commodity, 60);
     const state = body.state ? sanitizeText(body.state, 60) : undefined;
     const district = body.district ? sanitizeText(body.district, 60) : undefined;
+    const userQuestion = body.userQuestion ? sanitizeText(body.userQuestion, 400) : undefined;
 
     const marketResponse = await fetchMarketPrices({
       commodity,
@@ -40,7 +47,7 @@ export async function POST(request: Request) {
       language: body.language,
       farmerDistrict: district,
       prices: marketResponse.prices,
-      userQuestion: body.userQuestion,
+      userQuestion,
     });
 
     return NextResponse.json({

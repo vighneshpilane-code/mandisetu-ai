@@ -45,6 +45,19 @@ export function handleApiError(error: unknown, requestId?: string): NextResponse
     );
   }
 
+  if (error instanceof SyntaxError) {
+    return NextResponse.json(
+      {
+        error: {
+          code: 'INVALID_JSON',
+          message: 'Malformed JSON request body',
+          requestId,
+        },
+      },
+      { status: 400 },
+    );
+  }
+
   const message = error instanceof Error ? error.message : 'Internal server error';
   logger.error('Unhandled API error', { message, requestId });
 

@@ -12,6 +12,7 @@ import {
   signSessionToken,
 } from '@/lib/security/session';
 import { logger } from '@/lib/logger';
+import { sanitizeNextPath } from '@/lib/security/sanitize';
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -41,8 +42,7 @@ export async function GET(request: Request) {
       return NextResponse.redirect(new URL('/login?error=invalid_oauth_state', request.url));
     }
 
-    const nextPath =
-      decodedState.next && decodedState.next.startsWith('/') ? decodedState.next : '/dashboard';
+    const nextPath = sanitizeNextPath(decodedState.next, '/dashboard');
 
     const identity = await exchangeGoogleCodeForIdentity({
       code,

@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { handleApiError, AppError } from '@/lib/errors';
 import { checkRateLimit, getClientIdentifier } from '@/lib/security/rate-limit';
 import { sanitizeText } from '@/lib/security/sanitize';
+import { getServerSession } from '@/lib/security/session';
 import { fetchMarketPrices } from '@/lib/data/agmarknet';
 import { answerMarketQuestion } from '@/lib/ai/client';
 import { SupportedLanguageSchema } from '@/types';
@@ -15,6 +16,11 @@ const ChatRequestSchema = z.object({
 
 export async function POST(request: Request) {
   try {
+    const session = await getServerSession();
+    if (!session) {
+      throw new AppError('Authentication required for AI advisor chat.', 401, 'UNAUTHORIZED');
+    }
+
     const clientIp = getClientIdentifier(request);
     const rate = checkRateLimit(`ai-chat:${clientIp}`, 30, 60_000);
     if (!rate.allowed) {

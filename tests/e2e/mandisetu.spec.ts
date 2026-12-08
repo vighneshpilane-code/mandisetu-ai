@@ -211,4 +211,57 @@ test.describe('MANDISETU Full User Journey & Accessibility', () => {
       .analyze();
     expect(axe.violations).toEqual([]);
   });
+
+  test('Edge cases, security guards, responsive viewports (375px mobile & 768px tablet), and logout flow', async ({
+    page,
+    request,
+  }) => {
+    // 1. Unauthorized API calls must return 401
+    const unauthOrders = await request.get('/api/orders');
+    expect(unauthOrders.status()).toBe(401);
+    const unauthPools = await request.post('/api/pools', { data: {} });
+    expect(unauthPools.status()).toBe(401);
+
+    // 2. Malformed JSON -> 400
+    const badJson = await request.post('/api/auth/session', {
+      headers: { 'Content-Type': 'application/json' },
+      data: '{not-valid-json',
+    });
+    expect(badJson.status()).toBe(400);
+
+    // 3. Invalid email blocked cleanly on /login
+    await page.goto('/login');
+    await page.getByTestId('email-input').fill('invalid-email');
+    await page.getByTestId('email-signin-btn').click();
+    await expect(page).toHaveURL(/\/login/);
+
+    // 4. Sign in -> verify short AI chat guard -> Sign out cleanly
+    await page.getByTestId('email-input').fill('qa.farmer@gmail.com');
+    await page.getByTestId('email-signin-btn').click();
+    await page.getByTestId('complete-onboarding-btn').click();
+    await expect(page).toHaveURL(/\/dashboard/);
+
+    await page.goto('/dashboard/advisor');
+    await page.getByTestId('ask-mandisetu-input').fill('a');
+    await page.getByTestId('ask-mandisetu-send').click();
+    await expect(page.getByText(/at least 2 characters/i)).toBeVisible();
+
+    await page.getByRole('button', { name: /Sign Out/i }).click();
+    await expect(page).toHaveURL(/\/login/);
+
+    // 5. Responsive layout overflow check on Mobile (375x812) and Tablet (768x1024)
+    for (const viewport of [
+      { width: 375, height: 812 },
+      { width: 768, height: 1024 },
+    ]) {
+      await page.setViewportSize(viewport);
+      for (const route of ['/', '/finance', '/dairy', '/crop-guide', '/login']) {
+        await page.goto(route);
+        const overflowPx = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflowPx).toBeLessThanOrEqual(2);
+      }
+    }
+  });
 });

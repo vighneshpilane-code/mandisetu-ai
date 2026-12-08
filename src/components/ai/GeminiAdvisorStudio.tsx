@@ -28,10 +28,13 @@ export function GeminiAdvisorStudio({ initialQuery }: { initialQuery?: string })
   const [chatInput, setChatInput] = useState(initialQuery || '');
   const [chatLoading, setChatLoading] = useState(false);
   const [listening, setListening] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
 
   const handleGenerate = async () => {
+    if (loading) return;
     setLoading(true);
+    setErrorMsg(null);
     try {
       const res = await fetch('/api/ai/recommend', {
         method: 'POST',
@@ -43,19 +46,30 @@ export function GeminiAdvisorStudio({ initialQuery }: { initialQuery?: string })
           district: user?.district,
         }),
       });
-      const data = (await res.json()) as { recommendation?: AIRecommendation };
-      if (data.recommendation) {
-        setRec(data.recommendation);
+      const data = (await res.json().catch(() => ({}))) as {
+        recommendation?: AIRecommendation;
+        error?: { message?: string };
+      };
+      if (!res.ok || !data.recommendation) {
+        throw new Error(data.error?.message || 'Unable to generate recommendation right now.');
       }
+      setRec(data.recommendation);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Network error generating recommendation.');
     } finally {
       setLoading(false);
     }
   };
 
   const handleChatSend = async (questionText?: string) => {
+    if (chatLoading) return;
     const q = (questionText ?? chatInput).trim();
-    if (!q) return;
+    if (q.length < 2) {
+      setErrorMsg('Please enter at least 2 characters for your crop market question.');
+      return;
+    }
 
+    setErrorMsg(null);
     setMessages((prev) => [...prev, { role: 'user', text: q }]);
     if (!questionText) setChatInput('');
     setChatLoading(true);
@@ -70,18 +84,31 @@ export function GeminiAdvisorStudio({ initialQuery }: { initialQuery?: string })
           language,
         }),
       });
-      const data = (await res.json()) as {
-        answer: string;
+      const data = (await res.json().catch(() => ({}))) as {
+        answer?: string;
         citedMarkets?: string[];
         disclaimer?: string;
+        error?: { message?: string };
       };
+      if (!res.ok || !data.answer) {
+        throw new Error(data.error?.message || 'Could not reach MANDISETU Advisor.');
+      }
       setMessages((prev) => [
         ...prev,
         {
           role: 'assistant',
-          text: data.answer,
+          text: data.answer!,
           citedMarkets: data.citedMarkets,
           disclaimer: data.disclaimer,
+        },
+      ]);
+    } catch (err) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'assistant',
+          text: err instanceof Error ? err.message : 'Network error. Please retry.',
+          disclaimer: t.badges.disclaimer,
         },
       ]);
     } finally {
@@ -161,6 +188,15 @@ export function GeminiAdvisorStudio({ initialQuery }: { initialQuery?: string })
           {loading ? 'Analyzing Verified Mandis…' : 'Get Gemini Recommendation'}
         </button>
       </div>
+
+      {errorMsg && (
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-xs font-semibold text-rose-700 dark:text-rose-200"
+        >
+          {errorMsg}
+        </div>
+      )}
 
       {loading && <CardSkeleton rows={4} />}
 

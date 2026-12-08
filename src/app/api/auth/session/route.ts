@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { handleApiError, AppError } from '@/lib/errors';
 import { checkRateLimit, getClientIdentifier } from '@/lib/security/rate-limit';
-import { sanitizeRecord } from '@/lib/security/sanitize';
+import { sanitizeRecord, sanitizeText } from '@/lib/security/sanitize';
 import {
   getSessionCookieOptions,
   isHttpsRequest,
@@ -110,7 +110,7 @@ export async function POST(request: Request) {
       identity = {
         uid,
         email,
-        name: parsed.testName || 'Ramesh Patidar',
+        name: parsed.testName ? sanitizeText(parsed.testName, 80) : 'Ramesh Patidar',
         authMode: 'google',
         existingProfile: await getFirestoreUserProfile(uid),
       };

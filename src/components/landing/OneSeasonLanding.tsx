@@ -155,66 +155,72 @@ export function OneSeasonLanding() {
   const [qty, setQty] = useState(2);
   const [city, setCity] = useState('');
 
-  // GSAP ScrollTrigger: signature hero sprout + drawing roots + underline + horizontal timeline
+  // GSAP ScrollTrigger: deferred slightly so initial hydration stays snappy
   useEffect(() => {
     if (lowBandwidth || typeof window === 'undefined') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    gsap.registerPlugin(ScrollTrigger);
+    let ctx: gsap.Context | null = null;
+    const timer = window.setTimeout(() => {
+      gsap.registerPlugin(ScrollTrigger);
 
-    const ctx = gsap.context(() => {
-      const roots = gsap.utils.toArray<SVGPathElement>('.season-root-path');
-      roots.forEach((p) => {
-        const len = p.getTotalLength();
-        gsap.set(p, { strokeDasharray: len, strokeDashoffset: len });
-      });
+      ctx = gsap.context(() => {
+        const roots = gsap.utils.toArray<SVGPathElement>('.season-root-path');
+        roots.forEach((p) => {
+          const len = p.getTotalLength();
+          gsap.set(p, { strokeDasharray: len, strokeDashoffset: len });
+        });
 
-      const underline = document.getElementById('season-underline-path') as SVGPathElement | null;
-      if (underline) {
-        const uLen = underline.getTotalLength();
-        gsap.set(underline, { strokeDasharray: uLen, strokeDashoffset: uLen });
-      }
-
-      gsap.set('#season-hero-sprout', { scaleY: 0.3, opacity: 0.4 });
-
-      const heroTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: '#season-hero',
-          start: 'top top',
-          end: 'bottom 45%',
-          scrub: true,
-        },
-      });
-
-      heroTl
-        .to('#season-hero-sprout', { scaleY: 1, opacity: 1, duration: 1 }, 0)
-        .to(roots, { strokeDashoffset: 0, stagger: 0.08, duration: 1 }, 0);
-
-      if (underline) {
-        heroTl.to(underline, { strokeDashoffset: 0, duration: 1 }, 0.15);
-      }
-
-      const track = timelineTrackRef.current;
-      const wrap = timelineWrapRef.current;
-      if (track && wrap) {
-        const getScrollDist = () => Math.max(0, track.scrollWidth - window.innerWidth + 48);
-        if (getScrollDist() > 40) {
-          gsap.to(track, {
-            x: () => -getScrollDist(),
-            ease: 'none',
-            scrollTrigger: {
-              trigger: wrap,
-              pin: true,
-              scrub: true,
-              end: () => '+=' + getScrollDist(),
-              invalidateOnRefresh: true,
-            },
-          });
+        const underline = document.getElementById('season-underline-path') as SVGPathElement | null;
+        if (underline) {
+          const uLen = underline.getTotalLength();
+          gsap.set(underline, { strokeDasharray: uLen, strokeDashoffset: uLen });
         }
-      }
-    }, rootRef);
 
-    return () => ctx.revert();
+        gsap.set('#season-hero-sprout', { scaleY: 0.3, opacity: 0.4 });
+
+        const heroTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: '#season-hero',
+            start: 'top top',
+            end: 'bottom 45%',
+            scrub: true,
+          },
+        });
+
+        heroTl
+          .to('#season-hero-sprout', { scaleY: 1, opacity: 1, duration: 1 }, 0)
+          .to(roots, { strokeDashoffset: 0, stagger: 0.08, duration: 1 }, 0);
+
+        if (underline) {
+          heroTl.to(underline, { strokeDashoffset: 0, duration: 1 }, 0.15);
+        }
+
+        const track = timelineTrackRef.current;
+        const wrap = timelineWrapRef.current;
+        if (track && wrap) {
+          const getScrollDist = () => Math.max(0, track.scrollWidth - window.innerWidth + 48);
+          if (getScrollDist() > 40) {
+            gsap.to(track, {
+              x: () => -getScrollDist(),
+              ease: 'none',
+              scrollTrigger: {
+                trigger: wrap,
+                pin: true,
+                scrub: true,
+                end: () => '+=' + getScrollDist(),
+                invalidateOnRefresh: true,
+              },
+            });
+          }
+        }
+      }, rootRef);
+    }, 120);
+
+    return () => {
+      window.clearTimeout(timer);
+      ctx?.revert();
+    };
   }, [lowBandwidth]);
 
   // Monsoon Canvas Rain (stops automatically when section leaves viewport)
@@ -659,7 +665,7 @@ export function OneSeasonLanding() {
           {/* Embedded Interactive Crop Guide & Scannable QR Code System */}
           <div
             id="qr-crop-guide"
-            className="rounded-3xl border border-[#4a3426]/15 bg-white/80 p-6 shadow-sm"
+            className="rounded-3xl border border-[#4a3426]/15 bg-[#f6faf7] p-6 text-[#0d2b1a] shadow-sm dark:bg-[#071a0f] dark:text-[#f1f8f3]"
           >
             <CropGuideQrStudio compactHeading />
           </div>

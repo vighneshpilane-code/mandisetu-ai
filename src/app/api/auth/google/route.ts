@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getServerEnv, isGoogleOAuthConfigured } from '@/lib/env';
+import { sanitizeNextPath } from '@/lib/security/sanitize';
 import { isHttpsRequest } from '@/lib/security/session';
 import {
   buildGoogleAuthorizeUrl,
@@ -9,7 +10,7 @@ import {
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const nextPath = searchParams.get('next') || '/dashboard';
+  const nextPath = sanitizeNextPath(searchParams.get('next'), '/dashboard');
 
   if (!isGoogleOAuthConfigured()) {
     const loginUrl = new URL('/login', request.url);
@@ -22,7 +23,7 @@ export async function GET(request: Request) {
   const nonce = crypto.randomUUID();
   const statePayload = JSON.stringify({
     nonce,
-    next: nextPath.startsWith('/') ? nextPath : '/dashboard',
+    next: nextPath,
   });
   const encodedState = Buffer.from(statePayload, 'utf8').toString('base64url');
   const redirectUri = resolveGoogleRedirectUri(request.url);

@@ -10,6 +10,7 @@ import {
 } from '@/lib/auth/firebase-client';
 import { useApp } from '@/components/providers/AppProvider';
 import { DEMO_COMMODITIES, DEMO_STATES } from '@/lib/data/seed';
+import { sanitizeNextPath } from '@/lib/security/sanitize';
 import type { SupportedLanguage, UserProfile, UserRole } from '@/types';
 
 const ERROR_MESSAGES: Record<string, string> = {
@@ -101,7 +102,7 @@ export function GoogleLoginCard({ googleOAuthEnabled = false }: { googleOAuthEna
       } else if (data.user) {
         setUser(data.user);
         setLanguage(data.user.language);
-        const nextUrl = searchParams.get('next') || '/dashboard';
+        const nextUrl = sanitizeNextPath(searchParams.get('next'), '/dashboard');
         window.location.assign(nextUrl);
       }
     } catch (err) {
@@ -113,7 +114,7 @@ export function GoogleLoginCard({ googleOAuthEnabled = false }: { googleOAuthEna
 
   const handleGoogleOAuthSignIn = async () => {
     setError(null);
-    const nextUrl = searchParams.get('next') || '/dashboard';
+    const nextUrl = sanitizeNextPath(searchParams.get('next'), '/dashboard');
 
     if (firebaseReady) {
       const auth = getFirebaseClientAuth();
@@ -206,7 +207,7 @@ export function GoogleLoginCard({ googleOAuthEnabled = false }: { googleOAuthEna
       }
 
       setUser(data.user);
-      const nextUrl = searchParams.get('next') || '/dashboard';
+      const nextUrl = sanitizeNextPath(searchParams.get('next'), '/dashboard');
       window.location.assign(nextUrl);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Profile setup failed.');

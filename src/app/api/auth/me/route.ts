@@ -7,13 +7,14 @@ import {
   signSessionToken,
 } from '@/lib/security/session';
 import { handleApiError, AppError } from '@/lib/errors';
+import { sanitizeRecord } from '@/lib/security/sanitize';
 import { SupportedLanguageSchema, UserRoleSchema } from '@/types';
 import { upsertFirestoreUserProfile } from '@/lib/auth/firebase-admin';
 
 export async function GET() {
   const session = await getServerSession();
   if (!session) {
-    return NextResponse.json({ authenticated: false, user: null }, { status: 401 });
+    return NextResponse.json({ authenticated: false, user: null }, { status: 200 });
   }
   return NextResponse.json({
     authenticated: true,
@@ -36,7 +37,8 @@ export async function PATCH(request: Request) {
       throw new AppError('Authentication required', 401, 'UNAUTHORIZED');
     }
 
-    const body = PatchUserSchema.parse(await request.json());
+    const parsed = PatchUserSchema.parse(await request.json());
+    const body = sanitizeRecord(parsed);
     const updatedUser = {
       ...session.user,
       ...body,

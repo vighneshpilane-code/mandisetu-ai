@@ -5,8 +5,13 @@ import {
   resolveGoogleRedirectUri,
 } from '@/lib/auth/google-oauth';
 import { resetEnvCache } from '@/lib/env';
-import { sanitizeRecord, sanitizeText } from '@/lib/security/sanitize';
-import { signOnboardingToken, verifyOnboardingToken } from '@/lib/security/session';
+import { sanitizeNextPath, sanitizeRecord, sanitizeText } from '@/lib/security/sanitize';
+import {
+  signOnboardingToken,
+  signSessionToken,
+  verifyOnboardingToken,
+  verifySessionToken,
+} from '@/lib/security/session';
 import { UserProfileSchema } from '@/types';
 
 describe('Google OAuth Helpers, Onboarding Tokens & Security Sanitizers', () => {
@@ -147,5 +152,30 @@ describe('Google OAuth Helpers, Onboarding Tokens & Security Sanitizers', () => 
       createdAt: '2026-12-08T00:00:00Z',
     });
     expect(valid.success).toBe(true);
+  });
+
+  it('prevents open redirects via sanitizeNextPath and rejects tampered session tokens', async () => {
+    expect(sanitizeNextPath('/dashboard/finance')).toBe('/dashboard/finance');
+    expect(sanitizeNextPath('https://evil.example.com')).toBe('/dashboard');
+    expect(sanitizeNextPath('//evil.com/phish')).toBe('/dashboard');
+    expect(sanitizeNextPath('/\\evil.com')).toBe('/dashboard');
+    expect(sanitizeNextPath('')).toBe('/dashboard');
+
+    const token = await signSessionToken(
+      {
+        uid: 'u1',
+        email: 'f@gmail.com',
+        name: 'Farmer Test',
+        role: 'farmer',
+        language: 'en',
+        state: 'Maharashtra',
+        district: 'Nashik',
+        primaryCrops: ['Onion'],
+        createdAt: '2026-12-08T00:00:00Z',
+      },
+      'google',
+    );
+    expect(await verifySessionToken(token)).not.toBeNull();
+    expect(await verifySessionToken(`${token}tampered`)).toBeNull();
   });
 });

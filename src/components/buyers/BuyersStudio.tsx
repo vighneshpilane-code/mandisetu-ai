@@ -22,21 +22,38 @@ export function BuyersStudio() {
   const [expectedPrice, setExpectedPrice] = useState(4950);
   const [notes, setNotes] = useState('Good FAQ quality, ready for pickup this week.');
   const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
     setLoading(true);
+    setErrorMsg(null);
     fetch(`/api/buyers?commodity=${encodeURIComponent(commodityFilter)}`)
-      .then((res) => res.json())
-      .then((data: { buyers: VerifiedBuyer[]; inquiries: BuyerInquiry[] }) => {
+      .then(async (res) => {
+        if (!res.ok) throw new Error('Could not load verified buyers.');
+        const data = (await res.json()) as { buyers: VerifiedBuyer[]; inquiries: BuyerInquiry[] };
         setBuyers(data.buyers || []);
         setInquiries(data.inquiries || []);
       })
+      .catch((err) =>
+        setErrorMsg(err instanceof Error ? err.message : 'Network error loading buyers.'),
+      )
       .finally(() => setLoading(false));
   }, [commodityFilter]);
 
   const handleSendInquiry = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedBuyer) return;
+    if (!selectedBuyer || submitting) return;
+    setErrorMsg(null);
+    if (
+      !Number.isFinite(qty) ||
+      qty <= 0 ||
+      !Number.isFinite(expectedPrice) ||
+      expectedPrice <= 0
+    ) {
+      setErrorMsg('Quantity and expected price must both be positive numbers.');
+      return;
+    }
+
     setSubmitting(true);
     try {
       const res = await fetch('/api/buyers/inquire', {
@@ -50,11 +67,15 @@ export function BuyersStudio() {
           notes,
         }),
       });
-      if (res.ok) {
-        const data = (await res.json()) as { inquiry: BuyerInquiry };
-        setInquiries((prev) => [data.inquiry, ...prev]);
-        setSelectedBuyer(null);
+      if (!res.ok) {
+        const errBody = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
+        throw new Error(errBody.error?.message || 'Could not submit inquiry.');
       }
+      const data = (await res.json()) as { inquiry: BuyerInquiry };
+      setInquiries((prev) => [data.inquiry, ...prev]);
+      setSelectedBuyer(null);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Network error submitting inquiry.');
     } finally {
       setSubmitting(false);
     }
@@ -99,96 +120,119 @@ export function BuyersStudio() {
         </label>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        {buyers.map((buyer) => (
-          <div
-            key={buyer.id}
-            data-testid={`buyer-card-${buyer.id}`}
-            className="glass-card flex flex-col justify-between rounded-3xl p-5 space-y-4"
+      {errorMsg && (
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-xs font-semibold text-rose-700 dark:text-rose-200"
+        >
+          {errorMsg}
+        </div>
+      )}
+
+      {buyers.length === 0 ? (
+        <div className="glass-card rounded-3xl p-8 text-center text-sm opacity-80">
+          No verified bulk buyers currently match <strong>{commodityFilter}</strong>. Reset to{' '}
+          <button
+            type="button"
+            onClick={() => setCommodityFilter('All')}
+            className="font-bold text-agri-600 underline dark:text-agri-300"
           >
-            <div>
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-display text-lg font-extrabold">{buyer.businessName}</h3>
-                    {buyer.verified && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-agri-500/40 bg-agri-500/15 px-2.5 py-0.5 text-[11px] font-bold text-agri-600 dark:text-agri-300">
-                        <BadgeCheck className="h-3.5 w-3.5" />
-                        Verified
-                      </span>
-                    )}
+            All Commodities
+          </button>
+          .
+        </div>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2">
+          {buyers.map((buyer) => (
+            <div
+              key={buyer.id}
+              data-testid={`buyer-card-${buyer.id}`}
+              className="glass-card flex flex-col justify-between rounded-3xl p-5 space-y-4"
+            >
+              <div>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-display text-lg font-extrabold">{buyer.businessName}</h3>
+                      {buyer.verified && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-agri-500/40 bg-agri-500/15 px-2.5 py-0.5 text-[11px] font-bold text-agri-600 dark:text-agri-300">
+                          <BadgeCheck className="h-3.5 w-3.5" />
+                          Verified
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-0.5 text-xs opacity-75">
+                      <Building2 className="mr-1 inline h-3.5 w-3.5" />
+                      {buyer.buyerType} • {buyer.district}, {buyer.state}
+                    </p>
                   </div>
-                  <p className="mt-0.5 text-xs opacity-75">
-                    <Building2 className="mr-1 inline h-3.5 w-3.5" />
-                    {buyer.buyerType} • {buyer.district}, {buyer.state}
-                  </p>
+
+                  <div className="text-right text-xs">
+                    <span className="inline-flex items-center gap-1 font-bold text-harvest-500">
+                      <Star className="h-3.5 w-3.5 fill-current" />
+                      {buyer.rating}
+                    </span>
+                    <p className="opacity-70">{buyer.completedTrades} trades</p>
+                  </div>
                 </div>
 
-                <div className="text-right text-xs">
-                  <span className="inline-flex items-center gap-1 font-bold text-harvest-500">
-                    <Star className="h-3.5 w-3.5 fill-current" />
-                    {buyer.rating}
-                  </span>
-                  <p className="opacity-70">{buyer.completedTrades} trades</p>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {buyer.commodities.map((c) => (
+                    <span
+                      key={c}
+                      className="rounded-lg bg-agri-500/10 px-2.5 py-1 text-xs font-semibold"
+                    >
+                      {c}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="mt-4 grid grid-cols-2 gap-2 rounded-2xl bg-agri-500/10 p-3 text-xs">
+                  <div>
+                    <p className="opacity-70">Min Lot Size</p>
+                    <p className="font-bold">{buyer.minLotQuintals} Quintals</p>
+                  </div>
+                  <div>
+                    <p className="opacity-70">Indicative Range</p>
+                    <p className="font-bold text-harvest-500">
+                      ₹{buyer.indicativePriceRange.min}–₹{buyer.indicativePriceRange.max}/Q
+                    </p>
+                  </div>
+                  <div className="col-span-2 pt-1">
+                    <p className="opacity-70">Payment Terms</p>
+                    <p className="font-semibold">{buyer.paymentTerms}</p>
+                  </div>
                 </div>
               </div>
 
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {buyer.commodities.map((c) => (
-                  <span
-                    key={c}
-                    className="rounded-lg bg-agri-500/10 px-2.5 py-1 text-xs font-semibold"
-                  >
-                    {c}
-                  </span>
-                ))}
-              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-agri-500/15 pt-3">
+                <button
+                  type="button"
+                  onClick={() => setCriteriaBuyer(buyer)}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-agri-600 hover:underline dark:text-agri-300"
+                >
+                  <ShieldCheck className="h-4 w-4" />
+                  Verification Criteria ({buyer.verificationCriteria.length})
+                </button>
 
-              <div className="mt-4 grid grid-cols-2 gap-2 rounded-2xl bg-agri-500/10 p-3 text-xs">
-                <div>
-                  <p className="opacity-70">Min Lot Size</p>
-                  <p className="font-bold">{buyer.minLotQuintals} Quintals</p>
-                </div>
-                <div>
-                  <p className="opacity-70">Indicative Range</p>
-                  <p className="font-bold text-harvest-500">
-                    ₹{buyer.indicativePriceRange.min}–₹{buyer.indicativePriceRange.max}/Q
-                  </p>
-                </div>
-                <div className="col-span-2 pt-1">
-                  <p className="opacity-70">Payment Terms</p>
-                  <p className="font-semibold">{buyer.paymentTerms}</p>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedBuyer(buyer);
+                    setCommodity(buyer.commodities[0] || 'Soybean');
+                    setExpectedPrice(buyer.indicativePriceRange.min);
+                  }}
+                  data-testid={`inquire-buyer-${buyer.id}`}
+                  className="touch-target inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-harvest-500 to-saffron-500 px-4 py-2 text-xs font-extrabold text-agri-950 shadow"
+                >
+                  <Send className="h-3.5 w-3.5" />
+                  Send Inquiry / Offer
+                </button>
               </div>
             </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-agri-500/15 pt-3">
-              <button
-                type="button"
-                onClick={() => setCriteriaBuyer(buyer)}
-                className="inline-flex items-center gap-1 text-xs font-bold text-agri-600 hover:underline dark:text-agri-300"
-              >
-                <ShieldCheck className="h-4 w-4" />
-                Verification Criteria ({buyer.verificationCriteria.length})
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedBuyer(buyer);
-                  setCommodity(buyer.commodities[0] || 'Soybean');
-                  setExpectedPrice(buyer.indicativePriceRange.min);
-                }}
-                data-testid={`inquire-buyer-${buyer.id}`}
-                className="touch-target inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-harvest-500 to-saffron-500 px-4 py-2 text-xs font-extrabold text-agri-950 shadow"
-              >
-                <Send className="h-3.5 w-3.5" />
-                Send Inquiry / Offer
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       {/* Verification criteria modal */}
       {criteriaBuyer && (

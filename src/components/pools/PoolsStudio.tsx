@@ -14,8 +14,10 @@ export function PoolsStudio() {
   const { user, lowBandwidth } = useApp();
   const [pools, setPools] = useState<CollectivePool[]>([]);
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [joinQty, setJoinQty] = useState<Record<string, number>>({});
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
 
   // Create form
@@ -30,10 +32,14 @@ export function PoolsStudio() {
 
   const loadPools = async () => {
     setLoading(true);
+    setErrorMsg(null);
     try {
       const res = await fetch('/api/pools');
+      if (!res.ok) throw new Error('Could not load collective pools.');
       const data = (await res.json()) as { pools: CollectivePool[] };
       setPools(data.pools || []);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Network error loading pools.');
     } finally {
       setLoading(false);
     }
@@ -50,49 +56,83 @@ export function PoolsStudio() {
   };
 
   const handleJoin = async (poolId: string) => {
+    if (submitting) return;
     const qty = joinQty[poolId] ?? 15;
-    const res = await fetch(`/api/pools/${poolId}/join`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ quantityQuintals: qty }),
-    });
-    if (res.ok) {
+    setErrorMsg(null);
+    if (!Number.isFinite(qty) || qty <= 0 || qty > 5000) {
+      setErrorMsg('Enter a valid quantity between 1 and 5,000 Quintals to join the pool.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await fetch(`/api/pools/${poolId}/join`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ quantityQuintals: qty }),
+      });
+      if (!res.ok) {
+        const errBody = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
+        throw new Error(errBody.error?.message || 'Unable to join collective pool.');
+      }
       const data = (await res.json()) as { pool: CollectivePool };
       setPools((prev) => prev.map((p) => (p.id === poolId ? data.pool : p)));
       setSuccessMsg(`Joined "${data.pool.title}" with ${qty} Quintals!`);
       triggerCelebrate();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Network error joining pool.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
+    setErrorMsg(null);
+
+    if (targetQuintals <= 0 || initialQuintals <= 0 || baseModalPrice <= 0) {
+      setErrorMsg('Target, initial quantity, and base price must be positive numbers.');
+      return;
+    }
+
     const closing = new Date();
     closing.setDate(closing.getDate() + 5);
 
-    const res = await fetch('/api/pools', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        title: title || `${district} ${commodity} Collective Pool`,
-        fpoName: fpoName || `${user?.name || 'Farmer'} FPO`,
-        commodity,
-        grade: 'FAQ',
-        state: stateName,
-        district,
-        targetQuintals,
-        baseModalPrice,
-        initialQuintals,
-        closingDate: closing.toISOString().slice(0, 10),
-      }),
-    });
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/pools', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: title.trim() || `${district} ${commodity} Collective Pool`,
+          fpoName: fpoName.trim() || `${user?.name || 'Farmer'} FPO`,
+          commodity,
+          grade: 'FAQ',
+          state: stateName,
+          district: district.trim() || 'Nashik',
+          targetQuintals,
+          baseModalPrice,
+          initialQuintals,
+          closingDate: closing.toISOString().slice(0, 10),
+        }),
+      });
 
-    if (res.ok) {
+      if (!res.ok) {
+        const errBody = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
+        throw new Error(errBody.error?.message || 'Unable to create collective pool.');
+      }
+
       const data = (await res.json()) as { pool: CollectivePool };
       setPools((prev) => [data.pool, ...prev]);
       setShowCreate(false);
       setTitle('');
       setSuccessMsg(`Created new collective pool "${data.pool.title}"!`);
       triggerCelebrate();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Network error creating pool.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -127,6 +167,15 @@ export function PoolsStudio() {
           Create New Pool
         </button>
       </div>
+
+      {errorMsg && (
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-xs font-semibold text-rose-700 dark:text-rose-200"
+        >
+          {errorMsg}
+        </div>
+      )}
 
       {successMsg && (
         <LottieState

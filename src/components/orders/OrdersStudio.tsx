@@ -12,23 +12,41 @@ export function OrdersStudio() {
   const { lowBandwidth } = useApp();
   const [orders, setOrders] = useState<OrderTransaction[]>([]);
   const [loading, setLoading] = useState(true);
+  const [advancingId, setAdvancingId] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [completedBanner, setCompletedBanner] = useState<string | null>(null);
 
   useEffect(() => {
     setLoading(true);
+    setErrorMsg(null);
     fetch('/api/orders')
-      .then((res) => res.json())
-      .then((data: { orders: OrderTransaction[] }) => setOrders(data.orders || []))
+      .then(async (res) => {
+        if (!res.ok) {
+          throw new Error('Could not load orders.');
+        }
+        const data = (await res.json()) as { orders: OrderTransaction[] };
+        setOrders(data.orders || []);
+      })
+      .catch((err) =>
+        setErrorMsg(err instanceof Error ? err.message : 'Network error loading orders.'),
+      )
       .finally(() => setLoading(false));
   }, []);
 
   const handleAdvance = async (orderId: string) => {
-    const res = await fetch(`/api/orders/${orderId}/advance`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({}),
-    });
-    if (res.ok) {
+    if (advancingId) return;
+    setAdvancingId(orderId);
+    setErrorMsg(null);
+    try {
+      const res = await fetch(`/api/orders/${orderId}/advance`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      if (!res.ok) {
+        const errBody = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
+        throw new Error(errBody.error?.message || 'Failed to advance order stage.');
+      }
       const data = (await res.json()) as { order: OrderTransaction };
       setOrders((prev) => prev.map((o) => (o.id === orderId ? data.order : o)));
       if (data.order.currentStage === 'Payment' || data.order.currentStage === 'Accepted') {
@@ -37,6 +55,10 @@ export function OrdersStudio() {
           void confetti({ particleCount: 75, spread: 70, origin: { y: 0.7 } });
         }
       }
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Network error advancing order.');
+    } finally {
+      setAdvancingId(null);
     }
   };
 
@@ -59,6 +81,15 @@ export function OrdersStudio() {
           Full end-to-end transparency from Listed lot to Verified Bank Payment.
         </p>
       </div>
+
+      {errorMsg && (
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-xs font-semibold text-rose-700 dark:text-rose-200"
+        >
+          {errorMsg}
+        </div>
+      )}
 
       {completedBanner && (
         <LottieState
@@ -114,9 +145,10 @@ export function OrdersStudio() {
                     {!isComplete && (
                       <button
                         type="button"
+                        disabled={advancingId === order.id}
                         onClick={() => void handleAdvance(order.id)}
                         data-testid={`advance-order-${order.id}`}
-                        className="mt-2 inline-flex items-center gap-1 rounded-xl bg-agri-600 px-3.5 py-2 text-xs font-bold text-white shadow hover:bg-agri-500"
+                        className="mt-2 inline-flex items-center gap-1 rounded-xl bg-agri-600 px-3.5 py-2 text-xs font-bold text-white shadow hover:bg-agri-500 disabled:opacity-60"
                       >
                         Advance to Next Stage
                         <ArrowRight className="h-3.5 w-3.5" />

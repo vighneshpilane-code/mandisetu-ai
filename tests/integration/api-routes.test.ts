@@ -4,9 +4,15 @@ import { GET as getGoogleAuth } from '@/app/api/auth/google/route';
 import { POST as postSession } from '@/app/api/auth/session/route';
 import { POST as postRecommend } from '@/app/api/ai/recommend/route';
 import { POST as postChat } from '@/app/api/ai/chat/route';
+import { GET as getHealth } from '@/app/api/health/route';
+import { GET as getMe, PATCH as patchMe } from '@/app/api/auth/me/route';
+import { POST as postLogout } from '@/app/api/auth/logout/route';
+import { GET as getOrders } from '@/app/api/orders/route';
+import { POST as postAdvanceOrder } from '@/app/api/orders/[id]/advance/route';
+import { POST as postJoinPool } from '@/app/api/pools/[id]/join/route';
 import { GET as getPools, POST as postPools } from '@/app/api/pools/route';
 import { POST as postInquire } from '@/app/api/buyers/inquire/route';
-import type * as SessionModule from '@/lib/security/session';
+import * as SessionModule from '@/lib/security/session';
 import { signOnboardingToken, signSessionToken } from '@/lib/security/session';
 import { resetRateLimits } from '@/lib/security/rate-limit';
 import { clearDataCache } from '@/lib/data/cache';
@@ -197,5 +203,111 @@ describe('API Route Handlers Integration', () => {
     const inqBody = await inqRes.json();
     expect(inqBody.inquiry.status).toBe('Offer Received');
     expect(inqBody.order.currentStage).toBe('Offer');
+  });
+
+  it('enforces authentication (401), handles malformed JSON (400), sanitizes XSS, and clears session on logout', async () => {
+    const healthRes = await getHealth();
+    expect(healthRes.status).toBe(200);
+    const healthBody = await healthRes.json();
+    expect(healthBody.status).toBe('ok');
+
+    // Open redirect attempt on OAuth route must not redirect off-origin
+    process.env.GOOGLE_CLIENT_ID = 'cid';
+    process.env.GOOGLE_CLIENT_SECRET = 'csec';
+    resetEnvCache();
+    const evilOauth = await getGoogleAuth(
+      new Request('http://localhost:3005/api/auth/google?next=//evil.com'),
+    );
+    const location = evilOauth.headers.get('location') || '';
+    const stateRaw = new URL(location).searchParams.get('state') || '';
+    const stateObj = JSON.parse(Buffer.from(stateRaw, 'base64url').toString('utf8')) as {
+      next: string;
+    };
+    expect(stateObj.next).toBe('/dashboard');
+
+    // Malformed JSON -> 400 INVALID_JSON instead of 500
+    const badJsonRes = await postSession(
+      new Request('http://localhost/api/auth/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{invalid-json',
+      }),
+    );
+    expect(badJsonRes.status).toBe(400);
+    const badJsonBody = await badJsonRes.json();
+    expect(badJsonBody.error.code).toBe('INVALID_JSON');
+
+    // PATCH /api/auth/me strips XSS tags
+    const patchRes = await patchMe(
+      new Request('http://localhost/api/auth/me', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ district: '<script>xss</script>Nashik' }),
+      }),
+    );
+    expect(patchRes.status).toBe(200);
+    const patchBody = await patchRes.json();
+    expect(patchBody.user.district).toBe('xssNashik');
+
+    // Not-found 404 edge cases
+    const missingPool = await postJoinPool(
+      new Request('http://localhost/api/pools/nonexistent/join', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ quantityQuintals: 10 }),
+      }),
+      { params: Promise.resolve({ id: 'nonexistent' }) },
+    );
+    expect(missingPool.status).toBe(404);
+
+    const missingOrder = await postAdvanceOrder(
+      new Request('http://localhost/api/orders/nonexistent/advance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      }),
+      { params: Promise.resolve({ id: 'nonexistent' }) },
+    );
+    expect(missingOrder.status).toBe(404);
+
+    // Logout clears session cookie
+    const logoutRes = await postLogout();
+    expect(logoutRes.status).toBe(200);
+    expect(logoutRes.headers.get('set-cookie')).toContain('Max-Age=0');
+
+    // Session probe returns authenticated: false cleanly (200) without console errors
+    vi.mocked(SessionModule.getServerSession).mockResolvedValueOnce(null);
+    const unauthMe = await getMe();
+    expect(unauthMe.status).toBe(200);
+    expect((await unauthMe.json()).authenticated).toBe(false);
+
+    vi.mocked(SessionModule.getServerSession).mockResolvedValueOnce(null);
+    expect((await getOrders()).status).toBe(401);
+
+    vi.mocked(SessionModule.getServerSession).mockResolvedValueOnce(null);
+    expect(
+      (
+        await postChat(
+          new Request('http://localhost/api/ai/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ question: 'test', language: 'en' }),
+          }),
+        )
+      ).status,
+    ).toBe(401);
+
+    vi.mocked(SessionModule.getServerSession).mockResolvedValueOnce(null);
+    expect(
+      (
+        await postRecommend(
+          new Request('http://localhost/api/ai/recommend', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ commodity: 'Soybean', quantityQuintals: 10, language: 'en' }),
+          }),
+        )
+      ).status,
+    ).toBe(401);
   });
 });

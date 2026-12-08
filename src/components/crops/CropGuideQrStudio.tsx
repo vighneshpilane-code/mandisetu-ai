@@ -25,6 +25,7 @@ export function CropGuideQrStudio({ compactHeading = false }: { compactHeading?:
   const [searchQuery, setSearchQuery] = useState('');
   const [qrMode, setQrMode] = useState<'text' | 'link'>('text');
   const [hostedUrl, setHostedUrl] = useState('https://mandisetu.app/crop-guide');
+  const [printReady, setPrintReady] = useState(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -36,10 +37,15 @@ export function CropGuideQrStudio({ compactHeading = false }: { compactHeading?:
         setActiveId(hashId);
       }
     };
+    const onBeforePrint = () => setPrintReady(true);
 
     syncFromHash();
     window.addEventListener('hashchange', syncFromHash);
-    return () => window.removeEventListener('hashchange', syncFromHash);
+    window.addEventListener('beforeprint', onBeforePrint);
+    return () => {
+      window.removeEventListener('hashchange', syncFromHash);
+      window.removeEventListener('beforeprint', onBeforePrint);
+    };
   }, []);
 
   const visibleCrops = useMemo(() => {
@@ -76,20 +82,24 @@ export function CropGuideQrStudio({ compactHeading = false }: { compactHeading?:
 
   const qrSvg = useMemo(() => generateQrSvgMarkup(qrPayload, 4), [qrPayload]);
 
-  const printLabels = useMemo(
-    () =>
-      INDIA_CROPS.map((c) => {
-        const payload =
-          qrMode === 'text'
-            ? buildCropAsciiInfoCard(c, 'India')
-            : `${(hostedUrl.trim() || 'https://mandisetu.app/crop-guide').split('#')[0]}#${c.id}`;
-        return {
-          ...c,
-          svg: generateQrSvgMarkup(payload, 3),
-        };
-      }),
-    [qrMode, hostedUrl],
-  );
+  const printLabels = useMemo(() => {
+    if (!printReady) return [];
+    return INDIA_CROPS.map((c) => {
+      const payload =
+        qrMode === 'text'
+          ? buildCropAsciiInfoCard(c, 'India')
+          : `${(hostedUrl.trim() || 'https://mandisetu.app/crop-guide').split('#')[0]}#${c.id}`;
+      return {
+        ...c,
+        svg: generateQrSvgMarkup(payload, 3),
+      };
+    });
+  }, [printReady, qrMode, hostedUrl]);
+
+  const handlePrintSheet = () => {
+    setPrintReady(true);
+    window.setTimeout(() => window.print(), 60);
+  };
 
   return (
     <div className="space-y-6" data-testid="crop-guide-qr-studio">
@@ -118,7 +128,7 @@ export function CropGuideQrStudio({ compactHeading = false }: { compactHeading?:
 
         <button
           type="button"
-          onClick={() => window.print()}
+          onClick={handlePrintSheet}
           data-testid="print-qr-sheet-btn"
           className="touch-target inline-flex items-center gap-2 rounded-full bg-[#4a3426] px-5 py-2.5 text-sm font-bold text-white shadow hover:brightness-110"
         >
@@ -233,11 +243,11 @@ export function CropGuideQrStudio({ compactHeading = false }: { compactHeading?:
         <article className="glass-card rounded-3xl p-6 space-y-5">
           <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-agri-500/20 pb-4">
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider opacity-70">
+              <span className="text-xs font-bold uppercase tracking-wider opacity-90">
                 {crop.category} • Major States: {crop.majorStates}
               </span>
               <h2 className="mt-1 font-display text-2xl font-extrabold sm:text-3xl">{crop.name}</h2>
-              <p className="text-lg font-bold text-[#4f8f2a] dark:text-[#8bd154]">{crop.local}</p>
+              <p className="text-lg font-bold text-[#2f6b18] dark:text-[#8bd154]">{crop.local}</p>
             </div>
             <span className="inline-flex items-center gap-2 rounded-full bg-agri-500/15 px-3.5 py-1 text-xs font-bold">
               <span className={`h-2.5 w-2.5 rounded-full ${seasonDotColor(crop.season)}`} />
@@ -257,7 +267,7 @@ export function CropGuideQrStudio({ compactHeading = false }: { compactHeading?:
               ['Common Pests', crop.pests],
             ].map(([label, val]) => (
               <div key={label} className="rounded-2xl bg-agri-500/10 p-3.5">
-                <span className="block text-[11px] font-bold uppercase tracking-wider opacity-70">
+                <span className="block text-[11px] font-bold uppercase tracking-wider opacity-90">
                   {label}
                 </span>
                 <span className="mt-1 block text-sm font-semibold">{val}</span>
@@ -414,29 +424,31 @@ export function CropGuideQrStudio({ compactHeading = false }: { compactHeading?:
       </div>
 
       {/* Printable QR Label Sheet */}
-      <section className="hidden print:block" aria-label="Printable QR label sheet">
-        <h2 className="mb-4 text-xl font-extrabold text-black">
-          MANDISETU All-India Crop Guide — QR Label Sheet ({INDIA_CROPS.length} Crops)
-        </h2>
-        <div className="grid grid-cols-3 gap-4">
-          {printLabels.map((item) => (
-            <div
-              key={item.id}
-              className="rounded-lg border border-black p-3 text-center text-black"
-            >
+      {printReady && (
+        <section className="hidden print:block" aria-label="Printable QR label sheet">
+          <h2 className="mb-4 text-xl font-extrabold text-black">
+            MANDISETU All-India Crop Guide — QR Label Sheet ({INDIA_CROPS.length} Crops)
+          </h2>
+          <div className="grid grid-cols-3 gap-4">
+            {printLabels.map((item) => (
               <div
-                className="mx-auto inline-block bg-white p-2 [&_svg]:h-32 [&_svg]:w-32"
-                dangerouslySetInnerHTML={{ __html: item.svg }}
-              />
-              <p className="mt-1 font-bold">{item.name}</p>
-              <p className="text-sm">{item.local}</p>
-              <p className="text-xs">
-                {item.season} • {item.category}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
+                key={item.id}
+                className="rounded-lg border border-black p-3 text-center text-black"
+              >
+                <div
+                  className="mx-auto inline-block bg-white p-2 [&_svg]:h-32 [&_svg]:w-32"
+                  dangerouslySetInnerHTML={{ __html: item.svg }}
+                />
+                <p className="mt-1 font-bold">{item.name}</p>
+                <p className="text-sm">{item.local}</p>
+                <p className="text-xs">
+                  {item.season} • {item.category}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

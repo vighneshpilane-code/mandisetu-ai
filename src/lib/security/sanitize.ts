@@ -23,3 +23,24 @@ export function sanitizeRecord<T extends Record<string, unknown>>(record: T): T 
   }
   return result as T;
 }
+
+/**
+ * Validates post-auth redirect paths to prevent open-redirect vulnerabilities
+ * (rejects external URLs, protocol-relative //evil.com, and backslash tricks).
+ */
+export function sanitizeNextPath(
+  input: string | null | undefined,
+  fallback = '/dashboard',
+): string {
+  if (!input) return fallback;
+  const trimmed = input.trim();
+  if (
+    !trimmed.startsWith('/') ||
+    trimmed.startsWith('//') ||
+    trimmed.startsWith('/\\') ||
+    trimmed.includes('://')
+  ) {
+    return fallback;
+  }
+  return trimmed;
+}
