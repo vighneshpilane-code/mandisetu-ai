@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getServerEnv, isFirebaseAdminConfigured } from '@/lib/env';
+import { getServerEnv, isFirebaseAdminConfigured, isGoogleOAuthConfigured } from '@/lib/env';
 
 export async function GET() {
   const env = getServerEnv();
@@ -10,8 +10,8 @@ export async function GET() {
     modes: {
       geminiConfigured: Boolean(env.GEMINI_API_KEY),
       agmarknetConfigured: Boolean(env.DATA_GOV_API_KEY),
+      googleOAuthConfigured: isGoogleOAuthConfigured(),
       firebaseAdminConfigured: isFirebaseAdminConfigured(),
-      demoOtpEnabled: env.NEXT_PUBLIC_DEMO_OTP_ENABLED === 'true',
     },
   });
 }

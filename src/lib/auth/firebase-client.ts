@@ -3,10 +3,10 @@
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
 import {
   getAuth,
-  RecaptchaVerifier,
-  signInWithPhoneNumber,
+  GoogleAuthProvider,
+  signInWithPopup,
   type Auth,
-  type ConfirmationResult,
+  type UserCredential,
 } from 'firebase/auth';
 
 const firebaseConfig = {
@@ -38,16 +38,8 @@ export function getFirebaseClientAuth(): Auth | null {
   return getAuth(app);
 }
 
-export function createInvisibleRecaptcha(containerId: string, auth: Auth): RecaptchaVerifier {
-  return new RecaptchaVerifier(auth, containerId, {
-    size: 'invisible',
-  });
-}
-
-export async function sendFirebaseOtp(
-  auth: Auth,
-  phoneE164: string,
-  verifier: RecaptchaVerifier,
-): Promise<ConfirmationResult> {
-  return signInWithPhoneNumber(auth, phoneE164, verifier);
+export async function signInWithGooglePopup(auth: Auth): Promise<UserCredential> {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  return signInWithPopup(auth, provider);
 }

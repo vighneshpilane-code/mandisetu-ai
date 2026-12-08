@@ -71,7 +71,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       buyers: 'Verified Buyers',
       orders: 'Orders & Tracking',
       logout: 'Sign Out',
-      login: 'Farmer OTP Login',
+      login: 'Sign in with Google',
     },
     simpleMode: {
       title: 'Simple Farmer Mode',
@@ -103,7 +103,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       unsupported: 'Voice input unavailable in this browser; type your question.',
     },
     hero: {
-      ctaPrimary: 'Start with Mobile OTP',
+      ctaPrimary: 'Continue with Google',
       ctaSecondary: 'Explore Live Mandi Rates',
       badge: 'PS2 • Transparent Markets & Collective Selling',
     },
@@ -129,7 +129,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       buyers: 'सत्यापित खरीदार',
       orders: 'ऑर्डर ट्रैकिंग',
       logout: 'लॉग आउट',
-      login: 'मोबाइल OTP लॉगिन',
+      login: 'Google से लॉगिन',
     },
     simpleMode: {
       title: 'सरल किसान मोड',
@@ -161,7 +161,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       unsupported: 'इस ब्राउज़र में वॉइस इनपुट उपलब्ध नहीं है; कृपया लिखें।',
     },
     hero: {
-      ctaPrimary: 'मोबाइल OTP से शुरू करें',
+      ctaPrimary: 'Google से शुरू करें',
       ctaSecondary: 'मंडी भाव देखें',
       badge: 'PS2 • पारदर्शी बाजार और सामूहिक बिक्री',
     },
@@ -186,7 +186,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       buyers: 'प्रमाणित खरेदीदार',
       orders: 'ऑर्डर ट्रॅकिंग',
       logout: 'लॉग आउट',
-      login: 'मोबाईल OTP लॉगिन',
+      login: 'Google ने लॉगिन',
     },
     simpleMode: {
       title: 'सोपा शेतकरी मोड',
@@ -218,7 +218,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       unsupported: 'या ब्राउझरमध्ये व्हॉइस इनपुट उपलब्ध नाही; कृपया टाइप करा.',
     },
     hero: {
-      ctaPrimary: 'मोबाईल OTP ने सुरू करा',
+      ctaPrimary: 'Google ने सुरू करा',
       ctaSecondary: 'बाजार भाव पहा',
       badge: 'PS2 • पारदर्शक बाजार आणि सामूहिक विक्री',
     },

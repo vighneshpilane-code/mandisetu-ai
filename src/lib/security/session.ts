@@ -9,7 +9,7 @@ const SESSION_TTL_SECONDS = 60 * 60 * 24 * 5; // 5 days
 export interface SessionPayload {
   user: UserProfile;
   exp: number;
-  authMode: 'firebase' | 'demo';
+  authMode: 'google' | 'firebase';
 }
 
 const encoder = new TextEncoder();
@@ -45,7 +45,7 @@ function fromBase64Url(str: string): Uint8Array<ArrayBuffer> {
 
 export async function signSessionToken(
   user: UserProfile,
-  authMode: 'firebase' | 'demo',
+  authMode: 'google' | 'firebase',
   secret?: string,
 ): Promise<string> {
   const keySecret = secret ?? getServerEnv().SESSION_SECRET;
@@ -86,7 +86,7 @@ export async function verifySessionToken(
     return {
       user: userParsed.data,
       exp: decoded.exp,
-      authMode: decoded.authMode === 'firebase' ? 'firebase' : 'demo',
+      authMode: decoded.authMode === 'firebase' ? 'firebase' : 'google',
     };
   } catch {
     return null;
@@ -119,16 +119,28 @@ export function getSessionCookieOptions(secureCookie = false) {
 
 export interface OnboardingTokenPayload {
   uid: string;
-  phone: string;
+  email: string;
+  name?: string;
+  avatarUrl?: string;
+  authMode: 'google' | 'firebase';
   purpose: 'onboarding';
   exp: number;
 }
 
-export async function signOnboardingToken(uid: string, phone: string): Promise<string> {
+export async function signOnboardingToken(input: {
+  uid: string;
+  email: string;
+  name?: string;
+  avatarUrl?: string;
+  authMode: 'google' | 'firebase';
+}): Promise<string> {
   const keySecret = getServerEnv().SESSION_SECRET;
   const payload: OnboardingTokenPayload = {
-    uid,
-    phone,
+    uid: input.uid,
+    email: input.email,
+    name: input.name,
+    avatarUrl: input.avatarUrl,
+    authMode: input.authMode,
     purpose: 'onboarding',
     exp: Math.floor(Date.now() / 1000) + 600, // 10 minutes
   };

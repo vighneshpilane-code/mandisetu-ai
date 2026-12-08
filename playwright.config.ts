@@ -23,7 +23,7 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 120000,
     env: {
-      NEXT_PUBLIC_DEMO_OTP_ENABLED: 'true',
+      ENABLE_TEST_GOOGLE_AUTH: 'true',
       SESSION_SECRET: 'playwright-test-session-secret-32-chars-min',
     },
   },

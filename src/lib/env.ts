@@ -7,15 +7,13 @@ const ServerEnvSchema = z.object({
   DATA_GOV_API_KEY: z.string().optional().default(''),
   DATA_GOV_RESOURCE_ID: z.string().min(1).default('9ef84268-d588-465a-a308-a864a43d0070'),
   SESSION_SECRET: z.string().default('dev-only-mandisetu-session-secret-key-minimum-32'),
+  GOOGLE_CLIENT_ID: z.string().optional().default(''),
+  GOOGLE_CLIENT_SECRET: z.string().optional().default(''),
+  GOOGLE_REDIRECT_URI: z.string().optional().default(''),
   FIREBASE_PROJECT_ID: z.string().optional().default(''),
   FIREBASE_CLIENT_EMAIL: z.string().optional().default(''),
   FIREBASE_PRIVATE_KEY: z.string().optional().default(''),
-  TWILIO_ACCOUNT_SID: z.string().optional().default(''),
-  TWILIO_AUTH_TOKEN: z.string().optional().default(''),
-  TWILIO_VERIFY_SID: z.string().optional().default(''),
-  MSG91_AUTH_KEY: z.string().optional().default(''),
-  MSG91_TEMPLATE_ID: z.string().optional().default(''),
-  NEXT_PUBLIC_DEMO_OTP_ENABLED: z.string().optional().default('false'),
+  ENABLE_TEST_GOOGLE_AUTH: z.string().optional().default('false'),
 });
 
 export type ServerEnv = z.infer<typeof ServerEnvSchema>;
@@ -35,15 +33,13 @@ export function getServerEnv(): ServerEnv {
       runtimeEnv['DATA_GOV_RESOURCE_ID'] || '9ef84268-d588-465a-a308-a864a43d0070',
     SESSION_SECRET:
       runtimeEnv['SESSION_SECRET'] || 'dev-only-mandisetu-session-secret-key-minimum-32',
+    GOOGLE_CLIENT_ID: runtimeEnv['GOOGLE_CLIENT_ID'],
+    GOOGLE_CLIENT_SECRET: runtimeEnv['GOOGLE_CLIENT_SECRET'],
+    GOOGLE_REDIRECT_URI: runtimeEnv['GOOGLE_REDIRECT_URI'],
     FIREBASE_PROJECT_ID: runtimeEnv['FIREBASE_PROJECT_ID'],
     FIREBASE_CLIENT_EMAIL: runtimeEnv['FIREBASE_CLIENT_EMAIL'],
     FIREBASE_PRIVATE_KEY: runtimeEnv['FIREBASE_PRIVATE_KEY'],
-    TWILIO_ACCOUNT_SID: runtimeEnv['TWILIO_ACCOUNT_SID'],
-    TWILIO_AUTH_TOKEN: runtimeEnv['TWILIO_AUTH_TOKEN'],
-    TWILIO_VERIFY_SID: runtimeEnv['TWILIO_VERIFY_SID'],
-    MSG91_AUTH_KEY: runtimeEnv['MSG91_AUTH_KEY'],
-    MSG91_TEMPLATE_ID: runtimeEnv['MSG91_TEMPLATE_ID'],
-    NEXT_PUBLIC_DEMO_OTP_ENABLED: runtimeEnv['NEXT_PUBLIC_DEMO_OTP_ENABLED'] ?? 'false',
+    ENABLE_TEST_GOOGLE_AUTH: runtimeEnv['ENABLE_TEST_GOOGLE_AUTH'] ?? 'false',
   });
 
   if (!parsed.success) {
@@ -61,4 +57,9 @@ export function resetEnvCache(): void {
 export function isFirebaseAdminConfigured(): boolean {
   const env = getServerEnv();
   return Boolean(env.FIREBASE_PROJECT_ID && env.FIREBASE_CLIENT_EMAIL && env.FIREBASE_PRIVATE_KEY);
+}
+
+export function isGoogleOAuthConfigured(): boolean {
+  const env = getServerEnv();
+  return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 }

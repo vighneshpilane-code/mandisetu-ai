@@ -2,15 +2,13 @@ import { cert, getApps, initializeApp, type App } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getServerEnv, isFirebaseAdminConfigured } from '@/lib/env';
-import { logger } from '@/lib/logger';
 import type { UserProfile } from '@/types';
 import type { AuthProvider, VerifiedIdentity } from '@/lib/auth/provider';
-import { JUDGE_TEST_OTP, JUDGE_TEST_PHONE, normalizeIndianPhone } from '@/lib/auth/otp-helpers';
 import { AppError } from '@/lib/errors';
 
 let adminApp: App | null = null;
 
-// In-memory store used when Firestore is not configured in local/CI demo environments
+// In-memory store used when Firestore is not configured in local/CI environments
 const localProfileStore = new Map<string, UserProfile>();
 
 function getAdminApp(): App | null {
@@ -58,8 +56,8 @@ export async function upsertFirestoreUserProfile(profile: UserProfile): Promise<
 }
 
 export const firebaseAuthProvider: AuthProvider = {
-  name: 'FirebasePhoneAuthProvider',
-  async verifyServerToken(token: string, phoneHint?: string): Promise<VerifiedIdentity> {
+  name: 'FirebaseGoogleAuthProvider',
+  async verifyServerToken(token: string): Promise<VerifiedIdentity> {
     const app = getAdminApp();
     if (!app) {
       throw new AppError(
@@ -70,48 +68,17 @@ export const firebaseAuthProvider: AuthProvider = {
     }
 
     const decoded = await getAuth(app).verifyIdToken(token);
-    const phone = decoded.phone_number || phoneHint || '';
-    const existingProfile = await getFirestoreUserProfile(decoded.uid);
+    if (!decoded.email) {
+      throw new AppError('Google account email is required.', 400, 'MISSING_EMAIL');
+    }
 
+    const existingProfile = await getFirestoreUserProfile(decoded.uid);
     return {
       uid: decoded.uid,
-      phone,
+      email: decoded.email,
+      name: typeof decoded.name === 'string' ? decoded.name : undefined,
+      avatarUrl: typeof decoded.picture === 'string' ? decoded.picture : undefined,
       authMode: 'firebase',
-      existingProfile,
-    };
-  },
-};
-
-export const demoOtpAuthProvider: AuthProvider = {
-  name: 'JudgeDemoOtpAuthProvider',
-  async verifyServerToken(otpCode: string, phoneHint?: string): Promise<VerifiedIdentity> {
-    const env = getServerEnv();
-    if (env.NEXT_PUBLIC_DEMO_OTP_ENABLED !== 'true') {
-      throw new AppError('Demo OTP mode is disabled', 403, 'DEMO_DISABLED');
-    }
-
-    const normalized = phoneHint ? normalizeIndianPhone(phoneHint) : null;
-    if (!normalized) {
-      throw new AppError('Valid +91 Indian mobile number is required', 400, 'INVALID_PHONE');
-    }
-
-    // In judge/demo mode, accept the documented test OTP (123456) for test phone or any valid +91 test number
-    if (otpCode.trim() !== JUDGE_TEST_OTP) {
-      throw new AppError(
-        `Invalid OTP. For Judge Demo Mode use ${JUDGE_TEST_OTP} (test number ${JUDGE_TEST_PHONE}).`,
-        401,
-        'INVALID_OTP',
-      );
-    }
-
-    const uid = `demo_${normalized.replace('+', '')}`;
-    const existingProfile = await getFirestoreUserProfile(uid);
-    logger.info('Verified demo OTP session', { uid, phoneLast4: normalized.slice(-4) });
-
-    return {
-      uid,
-      phone: normalized,
-      authMode: 'demo',
       existingProfile,
     };
   },

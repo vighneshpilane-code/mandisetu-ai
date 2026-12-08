@@ -1,7 +1,7 @@
 # MANDISETU — 2-Minute Judge Demo Script
 
 **Total Time:** ~120 seconds  
-**Recommended Demo Credentials:** Phone `+91 9999999999` • OTP `123456` (click **"Use Judge Test Number"**)
+**Login:** Google / Gmail Sign-In (`Continue with Google`)
 
 ---
 
@@ -10,10 +10,10 @@
 1. Open `/` — point out the **animated Farm-to-Mandi SVG bridge**, **Live Mandi Price Ticker**, and the **8 3D-tilt module cards**.
 2. Highlight the green **Verified Market Data** vs amber **AI Suggestion / Estimate** trust contract.
 
-### 0:20 – 0:40 | Real Mobile OTP Login
+### 0:20 – 0:40 | Sign in with Google (Gmail)
 
-1. Click **"Start with Mobile OTP"** (`/login`).
-2. Click **"Use Judge Test Number"**, click **"Send 6-Digit OTP"**, enter `123456` (demonstrating auto-advance, paste, WebOTP support, 30s resend timer), and complete Farmer onboarding (`Ramesh Patidar`, `Soybean`).
+1. Click **"Continue with Google"** (`/login`).
+2. Authenticate with your verified Gmail account and complete the 1-step Farmer onboarding (`Ramesh Patidar`, `Soybean`).
 
 ### 0:40 – 1:05 | Price Intelligence, Comparison & Net Realization
 

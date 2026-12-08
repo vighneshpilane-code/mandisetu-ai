@@ -21,7 +21,7 @@ export async function middleware(request: NextRequest) {
           {
             error: {
               code: 'UNAUTHORIZED',
-              message: 'Please sign in with your mobile OTP to access this resource.',
+              message: 'Please sign in with your Google account to access this resource.',
               requestId,
             },
           },

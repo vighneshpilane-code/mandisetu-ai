@@ -1,21 +1,20 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { GET as getPrices } from '@/app/api/prices/route';
-import { POST as postOtpSend } from '@/app/api/auth/otp/send/route';
-import { POST as postOtpVerify } from '@/app/api/auth/otp/verify/route';
+import { GET as getGoogleAuth } from '@/app/api/auth/google/route';
 import { POST as postSession } from '@/app/api/auth/session/route';
 import { POST as postRecommend } from '@/app/api/ai/recommend/route';
 import { POST as postChat } from '@/app/api/ai/chat/route';
 import { GET as getPools, POST as postPools } from '@/app/api/pools/route';
 import { POST as postInquire } from '@/app/api/buyers/inquire/route';
 import type * as SessionModule from '@/lib/security/session';
-import { signSessionToken } from '@/lib/security/session';
+import { signOnboardingToken, signSessionToken } from '@/lib/security/session';
 import { resetRateLimits } from '@/lib/security/rate-limit';
 import { clearDataCache } from '@/lib/data/cache';
 import { resetEnvCache } from '@/lib/env';
 
 const mockUser = {
-  uid: 'demo_919999999999',
-  phone: '+919999999999',
+  uid: 'google_12345',
+  email: 'ramesh.patidar@gmail.com',
   name: 'Ramesh Patidar',
   role: 'farmer' as const,
   language: 'en' as const,
@@ -32,7 +31,7 @@ vi.mock('@/lib/security/session', async (importOriginal) => {
     getServerSession: vi.fn(async () => ({
       user: mockUser,
       exp: Math.floor(Date.now() / 1000) + 3600,
-      authMode: 'demo',
+      authMode: 'google',
     })),
   };
 });
@@ -41,6 +40,9 @@ describe('API Route Handlers Integration', () => {
   beforeEach(() => {
     resetRateLimits();
     clearDataCache();
+    resetEnvCache();
+    delete process.env.GOOGLE_CLIENT_ID;
+    delete process.env.GOOGLE_CLIENT_SECRET;
   });
 
   it('GET /api/prices returns normalized prices with demo fallback banner metadata', async () => {
@@ -53,29 +55,37 @@ describe('API Route Handlers Integration', () => {
     expect(body.prices[0].unit).toBe('Quintal');
   });
 
-  it('POST /api/auth/session rejects demo mode by default (403) and allows it only when explicitly enabled', async () => {
-    resetEnvCache();
-    delete process.env.NEXT_PUBLIC_DEMO_OTP_ENABLED;
-    const reqDisabled = new Request('http://localhost/api/auth/session', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        mode: 'demo',
-        otpCode: '123456',
-        phone: '+919999999999',
-      }),
-    });
-    expect((await postSession(reqDisabled)).status).toBe(403);
+  it('GET /api/auth/google handles missing config cleanly and builds OAuth redirect when configured', async () => {
+    const unconfigured = await getGoogleAuth(new Request('http://localhost:3005/api/auth/google'));
+    expect(unconfigured.status).toBe(307);
+    expect(unconfigured.headers.get('location')).toContain('error=google_not_configured');
 
-    process.env.NEXT_PUBLIC_DEMO_OTP_ENABLED = 'true';
+    process.env.GOOGLE_CLIENT_ID = 'test-client-id';
+    process.env.GOOGLE_CLIENT_SECRET = 'test-client-secret';
     resetEnvCache();
+
+    const configured = await getGoogleAuth(new Request('http://localhost:3005/api/auth/google'));
+    expect(configured.status).toBe(307);
+    expect(configured.headers.get('location')).toContain(
+      'https://accounts.google.com/o/oauth2/v2/auth',
+    );
+    expect(configured.headers.get('set-cookie')).toContain('mandisetu_google_state=');
+  });
+
+  it('POST /api/auth/session completes Google onboarding with signed token and issues httpOnly cookie', async () => {
+    const onboardingToken = await signOnboardingToken({
+      uid: 'google_999',
+      email: 'farmer.gmail@gmail.com',
+      name: 'Ramesh Patidar',
+      authMode: 'google',
+    });
+
     const req = new Request('http://localhost/api/auth/session', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        mode: 'demo',
-        otpCode: '123456',
-        phone: '+919999999999',
+        mode: 'google-onboarding',
+        onboardingToken,
         profile: {
           name: 'Ramesh Patidar',
           role: 'farmer',
@@ -91,60 +101,11 @@ describe('API Route Handlers Integration', () => {
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.authenticated).toBe(true);
-    expect(body.user.name).toBe('Ramesh Patidar');
+    expect(body.user.email).toBe('farmer.gmail@gmail.com');
     expect(res.headers.get('set-cookie')).toContain('mandisetu_session=');
 
-    delete process.env.NEXT_PUBLIC_DEMO_OTP_ENABLED;
-    resetEnvCache();
-    const token = await signSessionToken(mockUser, 'demo');
+    const token = await signSessionToken(mockUser, 'google');
     expect(token.split('.')).toHaveLength(2);
-  });
-
-  it('POST /api/auth/otp/send -> /api/auth/otp/verify -> /api/auth/session completes single-use hashed OTP flow', async () => {
-    const sendRes = await postOtpSend(
-      new Request('http://localhost/api/auth/otp/send', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: '+919999999999' }),
-      }),
-    );
-    expect(sendRes.status).toBe(200);
-    const sendBody = await sendRes.json();
-    expect(sendBody.sent).toBe(true);
-    expect(JSON.stringify(sendBody)).not.toContain('123456');
-
-    const verifyRes = await postOtpVerify(
-      new Request('http://localhost/api/auth/otp/verify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: '+919999999999', code: '123456' }),
-      }),
-    );
-    expect(verifyRes.status).toBe(200);
-    const verifyBody = await verifyRes.json();
-    expect(verifyBody.verified).toBe(true);
-    expect(verifyBody.onboardingToken).toBeTruthy();
-
-    const finishRes = await postSession(
-      new Request('http://localhost/api/auth/session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          mode: 'sms-otp',
-          onboardingToken: verifyBody.onboardingToken,
-          profile: {
-            name: 'Ramesh Patidar',
-            role: 'farmer',
-            language: 'en',
-            state: 'Maharashtra',
-            district: 'Nashik',
-            primaryCrops: ['Onion'],
-          },
-        }),
-      }),
-    );
-    expect(finishRes.status).toBe(200);
-    expect(finishRes.headers.get('set-cookie')).toContain('mandisetu_session=');
   });
 
   it('POST /api/ai/recommend & /api/ai/chat return grounded structured advice with disclaimer', async () => {

@@ -12,17 +12,17 @@
 
 ## 1. Problem Alignment Matrix
 
-| PS2 Requirement                                                            | MANDISETU Module / Feature                                                                                                                                        | Primary Implementation Files                                                                                           |
-| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Transparent Market Prices (Min/Max/Modal, Grade, Quintal, Source, Updated) | **Market Price Intelligence** + Agmarknet normalization + Stale (>3d) & Outlier quality checks + Demo Data Banner                                                 | `src/lib/data/agmarknet.ts`, `src/lib/data/quality.ts`, `src/components/prices/PriceExplorer.tsx`                      |
-| Price Comparison across Markets                                            | **Price Comparison** (filters by state, district, commodity, grade, quantity; sortable table + Recharts bar chart)                                                | `src/components/prices/PriceExplorer.tsx`, `src/app/dashboard/prices/page.tsx`                                         |
-| AI-Driven Selling Decisions (Beyond raw prices)                            | **Gemini Selling Advisor** (`gemini-2.5-flash` server-only, "Where to sell, why, what to watch", Why Explainer, Ask MANDISETU Chat, Voice Q&A)                    | `src/lib/ai/prompts/v1.ts`, `src/lib/ai/client.ts`, `src/lib/ai/guard.ts`, `src/components/ai/GeminiAdvisorStudio.tsx` |
-| True Net Profit Evaluation                                                 | **Net Realization Estimator** (`net = (price × quantity) - transport - loading - commission - mandiFee - otherCosts`, 2–4 markets side-by-side + Waterfall chart) | `src/lib/domain/net-realization.ts`, `src/components/calculator/NetRealizationStudio.tsx`                              |
-| Collective Bargaining Power (FPOs)                                         | **Collective Selling Pools** (create/join commodity pools, bulk uplift estimate, transparent member share %)                                                      | `src/lib/domain/pools.ts`, `src/components/pools/PoolsStudio.tsx`                                                      |
-| Verified Buyer Connectivity                                                | **Verified Buyer Directory** (Verified badge + audit criteria modal, direct inquiry/offer requests, buyer responses)                                              | `src/lib/domain/orders.ts`, `src/components/buyers/BuyersStudio.tsx`                                                   |
-| End-to-End Transaction Transparency                                        | **Order & Transaction Tracking** (7-stage timeline: `Listed → Inquiry → Offer → Accepted → Pickup → Delivered → Payment` + timestamped log)                       | `src/components/orders/OrdersStudio.tsx`, `src/app/api/orders/[id]/advance/route.ts`                                   |
-| Multilingual, Low-Literacy & Rural Accessibility                           | **English / Hindi / Marathi**, **Simple Farmer Mode** (4 giant voice-enabled buttons), Read-Aloud TTS, Lite Bandwidth Mode, Offline PWA                           | `src/lib/i18n/index.ts`, `src/lib/i18n/speech.ts`, `src/components/shared/SimpleModeView.tsx`, `public/sw.js`          |
-| Secure Farmer Onboarding & Role Dashboards                                 | **Firebase Phone OTP + Session Auth** (+91, invisible reCAPTCHA, 6-digit WebOTP, httpOnly cookie, Farmer/FPO/Buyer dashboards)                                    | `src/components/auth/PhoneLoginForm.tsx`, `src/lib/auth/firebase-admin.ts`, `src/middleware.ts`, `firestore.rules`     |
+| PS2 Requirement                                                            | MANDISETU Module / Feature                                                                                                                                        | Primary Implementation Files                                                                                                                          |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Transparent Market Prices (Min/Max/Modal, Grade, Quintal, Source, Updated) | **Market Price Intelligence** + Agmarknet normalization + Stale (>3d) & Outlier quality checks + Demo Data Banner                                                 | `src/lib/data/agmarknet.ts`, `src/lib/data/quality.ts`, `src/components/prices/PriceExplorer.tsx`                                                     |
+| Price Comparison across Markets                                            | **Price Comparison** (filters by state, district, commodity, grade, quantity; sortable table + Recharts bar chart)                                                | `src/components/prices/PriceExplorer.tsx`, `src/app/dashboard/prices/page.tsx`                                                                        |
+| AI-Driven Selling Decisions (Beyond raw prices)                            | **Gemini Selling Advisor** (`gemini-2.5-flash` server-only, "Where to sell, why, what to watch", Why Explainer, Ask MANDISETU Chat, Voice Q&A)                    | `src/lib/ai/prompts/v1.ts`, `src/lib/ai/client.ts`, `src/lib/ai/guard.ts`, `src/components/ai/GeminiAdvisorStudio.tsx`                                |
+| True Net Profit Evaluation                                                 | **Net Realization Estimator** (`net = (price × quantity) - transport - loading - commission - mandiFee - otherCosts`, 2–4 markets side-by-side + Waterfall chart) | `src/lib/domain/net-realization.ts`, `src/components/calculator/NetRealizationStudio.tsx`                                                             |
+| Collective Bargaining Power (FPOs)                                         | **Collective Selling Pools** (create/join commodity pools, bulk uplift estimate, transparent member share %)                                                      | `src/lib/domain/pools.ts`, `src/components/pools/PoolsStudio.tsx`                                                                                     |
+| Verified Buyer Connectivity                                                | **Verified Buyer Directory** (Verified badge + audit criteria modal, direct inquiry/offer requests, buyer responses)                                              | `src/lib/domain/orders.ts`, `src/components/buyers/BuyersStudio.tsx`                                                                                  |
+| End-to-End Transaction Transparency                                        | **Order & Transaction Tracking** (7-stage timeline: `Listed → Inquiry → Offer → Accepted → Pickup → Delivered → Payment` + timestamped log)                       | `src/components/orders/OrdersStudio.tsx`, `src/app/api/orders/[id]/advance/route.ts`                                                                  |
+| Multilingual, Low-Literacy & Rural Accessibility                           | **English / Hindi / Marathi**, **Simple Farmer Mode** (4 giant voice-enabled buttons), Read-Aloud TTS, Lite Bandwidth Mode, Offline PWA                           | `src/lib/i18n/index.ts`, `src/lib/i18n/speech.ts`, `src/components/shared/SimpleModeView.tsx`, `public/sw.js`                                         |
+| Secure Farmer Onboarding & Role Dashboards                                 | **Google / Gmail Sign-In + Session Auth** (Google OAuth 2.0 + Firebase Google Auth, httpOnly cookie, Farmer/FPO/Buyer dashboards)                                 | `src/components/auth/GoogleLoginCard.tsx`, `src/lib/auth/google-oauth.ts`, `src/app/api/auth/google/route.ts`, `src/middleware.ts`, `firestore.rules` |
 
 ---
 
@@ -32,7 +32,7 @@
 flowchart LR
     U["Farmer / FPO / Buyer Browser<br/>(PWA + Voice + Simple/Advanced Mode)"] --> MW["Next.js Middleware<br/>(Session Auth + Request ID)"]
     MW --> API["Next.js Route Handlers<br/>(Zod Validation + Rate Limit + Sanitize)"]
-    API --> AUTH["AuthProvider Interface<br/>(Firebase Phone Auth + Admin SDK)"]
+    API --> AUTH["AuthProvider Interface<br/>(Google OAuth 2.0 + Firebase Google)"]
     API --> DATA["Market Data Pipeline<br/>(Agmarknet API + Cache + Quality Flags)"]
     API --> AI["Gemini AI Pipeline<br/>(v1 Prompts + Injection Guard + Fallback)"]
     API --> DOM["Domain Engines<br/>(Net Realization + Pools + Buyers + Orders)"]
@@ -76,25 +76,28 @@ Open `http://localhost:3000`.
 - `GEMINI_MODEL` — Defaults to `gemini-2.5-flash`.
 - `DATA_GOV_API_KEY` _(server-only)_ — data.gov.in Agmarknet API key. If omitted, **Demo Data Mode** banner is shown with Agmarknet-normalized sample data.
 - `SESSION_SECRET` — Secret (32+ chars) used to sign `httpOnly` session cookies.
-- `NEXT_PUBLIC_FIREBASE_*` & `FIREBASE_*` — Firebase client & Admin SDK credentials for real SMS OTP and Firestore persistence.
-- `NEXT_PUBLIC_DEMO_OTP_ENABLED` — Set to `true` to allow the documented judge test flow locally.
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` _(server-only)_ — Google OAuth 2.0 Web Client credentials for **Sign in with Google (Gmail)**.
+- `NEXT_PUBLIC_FIREBASE_*` & `FIREBASE_*` — Optional Firebase Google Sign-In + Firestore persistence.
+- `ENABLE_TEST_GOOGLE_AUTH` — Keep `false` in production (used only by Playwright CI).
 
 ---
 
-## 5. Real Mobile OTP & Firebase Setup
+## 5. Google / Gmail Sign-In Setup
 
-1. Create a Firebase project -> **Authentication** -> **Sign-in method** -> enable **Phone**.
-2. Add your deployment domain and `localhost` under **Authorized domains**.
-3. **Firebase Test Phone Numbers (for Judges & Demos):**  
-   In Firebase Console -> _Phone_ -> _Phone numbers for testing_, add:
-   - Phone: `+91 9999999999`
-   - Verification Code: `123456`
-4. **SMS Billing Note:** Firebase Phone Auth provides a free Spark tier quota for testing; real production SMS volume requires upgrading to Blaze pay-as-you-go billing.
-5. **Production-Scale India SMS Note (Backend OTP + DLT Adapters Included):**  
-   LLMs must **never** generate or inspect OTP codes. MANDISETU provides server-side endpoints [`POST /api/auth/otp/send`](src/app/api/auth/otp/send/route.ts) and [`POST /api/auth/otp/verify`](src/app/api/auth/otp/verify/route.ts) in [`src/lib/auth/sms-otp.ts`](src/lib/auth/sms-otp.ts) featuring:
-   - `crypto.randomInt` CSPRNG 6-digit generation + salted SHA-256 hash storage (`timingSafeEqual`)
-   - 5-minute expiry, 5-attempt lockout, single-use invalidation, and per-phone + per-IP rate limiting
-   - Built-in REST adapters for **Twilio Verify** (`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VERIFY_SID`) and **MSG91 India DLT** (`MSG91_AUTH_KEY`, `MSG91_TEMPLATE_ID`) behind `AuthProvider` (`src/lib/auth/provider.ts`).
+MANDISETU uses **Google / Gmail Sign-In** (either Google OAuth 2.0 directly or via Firebase Auth):
+
+### Option A: Google Cloud OAuth 2.0 (Recommended)
+
+1. Go to [Google Cloud Console](https://console.cloud.google.com/apis/credentials) -> **Create Credentials** -> **OAuth client ID** (**Web application**).
+2. Add Authorized JavaScript origin: `http://localhost:3005` (or your production domain).
+3. Add Authorized Redirect URI: `http://localhost:3005/api/auth/google/callback`.
+4. Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to `.env.local` and restart the server.
+
+### Option B: Firebase Google Authentication
+
+1. In Firebase Console -> **Authentication** -> **Sign-in method** -> enable **Google**.
+2. Add `localhost` and your deployment domain under **Authorized domains**.
+3. Set `NEXT_PUBLIC_FIREBASE_*` and `FIREBASE_*` in `.env.local`.
 
 ---
 

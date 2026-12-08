@@ -8,7 +8,8 @@ export type UserRole = z.infer<typeof UserRoleSchema>;
 
 export const UserProfileSchema = z.object({
   uid: z.string().min(1),
-  phone: z.string().min(10),
+  email: z.string().email(),
+  avatarUrl: z.string().url().optional(),
   name: z.string().min(2).max(80),
   role: UserRoleSchema,
   language: SupportedLanguageSchema.default('en'),

@@ -6,14 +6,16 @@ import { sanitizeRecord } from '@/lib/security/sanitize';
 import {
   getSessionCookieOptions,
   isHttpsRequest,
+  signOnboardingToken,
   signSessionToken,
   verifyOnboardingToken,
 } from '@/lib/security/session';
 import {
-  demoOtpAuthProvider,
   firebaseAuthProvider,
+  getFirestoreUserProfile,
   upsertFirestoreUserProfile,
 } from '@/lib/auth/firebase-admin';
+import { getServerEnv } from '@/lib/env';
 import {
   SupportedLanguageSchema,
   UserProfileSchema,
@@ -31,11 +33,11 @@ const OnboardingProfileSchema = z.object({
 });
 
 const SessionRequestSchema = z.object({
-  mode: z.enum(['firebase', 'demo', 'sms-otp']).default('demo'),
+  mode: z.enum(['firebase', 'google-onboarding', 'google-test']).default('google-onboarding'),
   idToken: z.string().optional(),
-  otpCode: z.string().optional(),
   onboardingToken: z.string().optional(),
-  phone: z.string().optional(),
+  testEmail: z.string().email().optional(),
+  testName: z.string().optional(),
   profile: OnboardingProfileSchema.optional(),
 });
 
@@ -53,39 +55,55 @@ export async function POST(request: Request) {
 
     const rawBody = await request.json();
     const parsed = SessionRequestSchema.parse(rawBody);
+    const env = getServerEnv();
 
     let identity: {
       uid: string;
-      phone: string;
-      authMode: 'firebase' | 'demo';
+      email: string;
+      name?: string;
+      avatarUrl?: string;
+      authMode: 'google' | 'firebase';
       existingProfile?: UserProfile | null;
     };
 
-    if (parsed.mode === 'sms-otp') {
+    if (parsed.mode === 'google-onboarding') {
       if (!parsed.onboardingToken) {
-        throw new AppError('Missing verified onboarding token', 400, 'MISSING_TOKEN');
+        throw new AppError('Missing Google onboarding token', 400, 'MISSING_TOKEN');
       }
-      const verifiedOnboarding = await verifyOnboardingToken(parsed.onboardingToken);
-      if (!verifiedOnboarding) {
+      const verified = await verifyOnboardingToken(parsed.onboardingToken);
+      if (!verified) {
         throw new AppError(
-          'Onboarding token expired or invalid. Verify OTP again.',
+          'Google onboarding token expired or invalid. Sign in with Google again.',
           401,
           'INVALID_TOKEN',
         );
       }
       identity = {
-        uid: verifiedOnboarding.uid,
-        phone: verifiedOnboarding.phone,
-        authMode: 'demo',
-        existingProfile: null,
+        uid: verified.uid,
+        email: verified.email,
+        name: verified.name,
+        avatarUrl: verified.avatarUrl,
+        authMode: verified.authMode,
+        existingProfile: await getFirestoreUserProfile(verified.uid),
+      };
+    } else if (parsed.mode === 'google-test') {
+      if (env.NODE_ENV !== 'test' && env.ENABLE_TEST_GOOGLE_AUTH !== 'true') {
+        throw new AppError('Test Google auth is disabled.', 403, 'FORBIDDEN');
+      }
+      const email = parsed.testEmail || 'farmer.demo@gmail.com';
+      const uid = `google_test_${email.toLowerCase().replace(/[^a-z0-9]/g, '_')}`;
+      identity = {
+        uid,
+        email,
+        name: parsed.testName || 'Ramesh Patidar',
+        authMode: 'google',
+        existingProfile: await getFirestoreUserProfile(uid),
       };
     } else {
-      const provider = parsed.mode === 'firebase' ? firebaseAuthProvider : demoOtpAuthProvider;
-      const tokenOrOtp = parsed.mode === 'firebase' ? parsed.idToken : parsed.otpCode;
-      if (!tokenOrOtp) {
-        throw new AppError('Missing verification token or OTP code', 400, 'MISSING_TOKEN');
+      if (!parsed.idToken) {
+        throw new AppError('Missing Firebase Google ID token', 400, 'MISSING_TOKEN');
       }
-      identity = await provider.verifyServerToken(tokenOrOtp, parsed.phone);
+      identity = await firebaseAuthProvider.verifyServerToken(parsed.idToken);
     }
 
     let profile: UserProfile | null = identity.existingProfile ?? null;
@@ -94,7 +112,8 @@ export async function POST(request: Request) {
       const sanitizedProfile = sanitizeRecord(parsed.profile);
       profile = UserProfileSchema.parse({
         uid: identity.uid,
-        phone: identity.phone,
+        email: identity.email,
+        avatarUrl: identity.avatarUrl,
         name: sanitizedProfile.name,
         role: sanitizedProfile.role,
         language: sanitizedProfile.language,
@@ -107,12 +126,21 @@ export async function POST(request: Request) {
     }
 
     if (!profile) {
+      const onboardingToken = await signOnboardingToken({
+        uid: identity.uid,
+        email: identity.email,
+        name: identity.name,
+        avatarUrl: identity.avatarUrl,
+        authMode: identity.authMode,
+      });
       return NextResponse.json({
         authenticated: false,
         needsOnboarding: true,
+        onboardingToken,
         identity: {
           uid: identity.uid,
-          phone: identity.phone,
+          email: identity.email,
+          name: identity.name,
           authMode: identity.authMode,
         },
       });

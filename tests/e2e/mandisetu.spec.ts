@@ -16,12 +16,13 @@ test.describe('MANDISETU Full User Journey & Accessibility', () => {
     expect(results.violations).toEqual([]);
   });
 
-  test('End-to-end journey: OTP login -> Prices -> Net Realization -> AI -> Pools -> Buyers -> Orders -> Language Switch', async ({
+  test('End-to-end journey: Google sign-in -> Prices -> Net Realization -> AI -> Pools -> Buyers -> Orders -> Language Switch', async ({
     page,
   }) => {
     // 1. Middleware redirects unauthenticated /dashboard visit to /login
     await page.goto('/dashboard');
     await expect(page).toHaveURL(/\/login/);
+    await expect(page.getByTestId('google-signin-btn')).toBeVisible();
 
     // Check login page accessibility
     const loginAxe = await new AxeBuilder({ page })
@@ -30,17 +31,19 @@ test.describe('MANDISETU Full User Journey & Accessibility', () => {
       .analyze();
     expect(loginAxe.violations).toEqual([]);
 
-    // 2. OTP Login using Playwright test number (+91 9999999999 / 123456)
-    await page.getByTestId('phone-input').fill('9999999999');
-    await page.getByTestId('send-otp-btn').click();
+    // 2. Complete Google test auth onboarding flow (sets verified httpOnly session cookie)
+    const initRes = await page.request.post('/api/auth/session', {
+      data: {
+        mode: 'google-test',
+        testEmail: 'ramesh.farmer@gmail.com',
+        testName: 'Ramesh Patidar',
+      },
+    });
+    const initBody = (await initRes.json()) as { onboardingToken: string };
+    await page.goto(
+      `/login?onboarding=${encodeURIComponent(initBody.onboardingToken)}&email=${encodeURIComponent('ramesh.farmer@gmail.com')}&name=${encodeURIComponent('Ramesh Patidar')}`,
+    );
 
-    const digits = ['1', '2', '3', '4', '5', '6'];
-    for (let i = 0; i < 6; i += 1) {
-      await page.getByTestId(`otp-digit-${i}`).fill(digits[i]!);
-    }
-    await page.getByTestId('verify-otp-btn').click();
-
-    // Onboarding on first login
     const onboardingBtn = page.getByTestId('complete-onboarding-btn');
     await expect(onboardingBtn).toBeVisible({ timeout: 10000 });
     await page.getByTestId('onboarding-name').fill('Ramesh Patidar');

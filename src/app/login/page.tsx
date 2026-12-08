@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import { PhoneLoginForm } from '@/components/auth/PhoneLoginForm';
+import { GoogleLoginCard } from '@/components/auth/GoogleLoginCard';
 
 export default function LoginPage() {
   return (
@@ -21,7 +21,7 @@ export default function LoginPage() {
       <Suspense
         fallback={<div className="h-96 w-full max-w-lg animate-pulse rounded-3xl bg-agri-900/60" />}
       >
-        <PhoneLoginForm />
+        <GoogleLoginCard />
       </Suspense>
     </div>
   );
