@@ -144,6 +144,9 @@ test.describe('MANDISETU Full User Journey & Accessibility', () => {
     await page.goto('/crop-guide#onion');
     await expect(page.getByRole('heading', { name: 'Onion' })).toBeVisible();
     await expect(page.getByTestId('qr-code-box')).toBeVisible();
+    await page.getByTestId('crop-guide-search').fill('Turmeric');
+    await page.getByTestId('crop-chip-turmeric').click();
+    await expect(page.getByRole('heading', { name: 'Turmeric' })).toBeVisible();
 
     await page.goto('/crop-guide.html#onion');
     await expect(page.getByRole('heading', { name: 'Onion' })).toBeVisible();

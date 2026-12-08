@@ -1,23 +1,28 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Printer, QrCode, Sprout } from 'lucide-react';
+import { Printer, QrCode, Search, Sprout } from 'lucide-react';
 import {
   buildCropAsciiInfoCard,
+  CROP_CATEGORIES,
   CROP_GUIDE_MONTHS,
   generateQrSvgMarkup,
-  MAHARASHTRA_CROPS,
+  INDIA_CROPS,
+  type CropCategory,
   type CropGuideItem,
 } from '@/lib/domain/crop-guide';
 
 function seasonDotColor(season: CropGuideItem['season']): string {
   if (season === 'Kharif') return 'bg-[#4f8f2a]';
   if (season === 'Rabi') return 'bg-[#2c6e8f]';
+  if (season === 'Zaid') return 'bg-[#e07a1f]';
   return 'bg-[#c98a0b]';
 }
 
 export function CropGuideQrStudio({ compactHeading = false }: { compactHeading?: boolean }) {
-  const [activeId, setActiveId] = useState<string>(MAHARASHTRA_CROPS[0]!.id);
+  const [activeId, setActiveId] = useState<string>(INDIA_CROPS[0]!.id);
+  const [categoryFilter, setCategoryFilter] = useState<CropCategory | 'All'>('All');
+  const [searchQuery, setSearchQuery] = useState('');
   const [qrMode, setQrMode] = useState<'text' | 'link'>('text');
   const [hostedUrl, setHostedUrl] = useState('https://mandisetu.app/crop-guide');
 
@@ -27,7 +32,7 @@ export function CropGuideQrStudio({ compactHeading = false }: { compactHeading?:
 
     const syncFromHash = () => {
       const hashId = window.location.hash.replace(/^#/, '').toLowerCase();
-      if (MAHARASHTRA_CROPS.some((c) => c.id === hashId)) {
+      if (INDIA_CROPS.some((c) => c.id === hashId)) {
         setActiveId(hashId);
       }
     };
@@ -37,8 +42,22 @@ export function CropGuideQrStudio({ compactHeading = false }: { compactHeading?:
     return () => window.removeEventListener('hashchange', syncFromHash);
   }, []);
 
+  const visibleCrops = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return INDIA_CROPS.filter((c) => {
+      if (categoryFilter !== 'All' && c.category !== categoryFilter) return false;
+      if (!q) return true;
+      return (
+        c.name.toLowerCase().includes(q) ||
+        c.local.toLowerCase().includes(q) ||
+        c.majorStates.toLowerCase().includes(q) ||
+        c.season.toLowerCase().includes(q)
+      );
+    });
+  }, [categoryFilter, searchQuery]);
+
   const crop = useMemo(
-    () => MAHARASHTRA_CROPS.find((c) => c.id === activeId) ?? MAHARASHTRA_CROPS[0]!,
+    () => INDIA_CROPS.find((c) => c.id === activeId) ?? INDIA_CROPS[0]!,
     [activeId],
   );
 
@@ -50,7 +69,7 @@ export function CropGuideQrStudio({ compactHeading = false }: { compactHeading?:
   };
 
   const qrPayload = useMemo(() => {
-    if (qrMode === 'text') return buildCropAsciiInfoCard(crop);
+    if (qrMode === 'text') return buildCropAsciiInfoCard(crop, 'India');
     const cleanBase = (hostedUrl.trim() || 'https://mandisetu.app/crop-guide').split('#')[0];
     return `${cleanBase}#${crop.id}`;
   }, [crop, qrMode, hostedUrl]);
@@ -59,10 +78,10 @@ export function CropGuideQrStudio({ compactHeading = false }: { compactHeading?:
 
   const printLabels = useMemo(
     () =>
-      MAHARASHTRA_CROPS.map((c) => {
+      INDIA_CROPS.map((c) => {
         const payload =
           qrMode === 'text'
-            ? buildCropAsciiInfoCard(c)
+            ? buildCropAsciiInfoCard(c, 'India')
             : `${(hostedUrl.trim() || 'https://mandisetu.app/crop-guide').split('#')[0]}#${c.id}`;
         return {
           ...c,
@@ -83,15 +102,16 @@ export function CropGuideQrStudio({ compactHeading = false }: { compactHeading?:
           <div>
             {compactHeading ? (
               <h2 className="font-display text-2xl font-extrabold sm:text-3xl">
-                Crop Guide &amp; Scannable QR Cards
+                All-India Crop Guide ({INDIA_CROPS.length} Crops) &amp; QR Cards
               </h2>
             ) : (
               <h1 className="font-display text-2xl font-extrabold sm:text-3xl">
-                Crop Guide &amp; Scannable QR Cards
+                All-India Crop Guide ({INDIA_CROPS.length} Crops) &amp; QR Cards
               </h1>
             )}
             <p className="text-sm opacity-80">
-              Maharashtra field reference — pick a crop and scan the QR to carry facts offline.
+              Cereals, millets, pulses, oilseeds, cash crops, vegetables &amp; spices across India —
+              scan QR to carry offline.
             </p>
           </div>
         </div>
@@ -103,26 +123,79 @@ export function CropGuideQrStudio({ compactHeading = false }: { compactHeading?:
           className="touch-target inline-flex items-center gap-2 rounded-full bg-[#4a3426] px-5 py-2.5 text-sm font-bold text-white shadow hover:brightness-110"
         >
           <Printer className="h-4 w-4" />
-          Print QR label sheet
+          Print QR label sheet ({INDIA_CROPS.length})
         </button>
       </div>
 
-      {/* Season Legend & Crop Chips */}
-      <div className="print:hidden space-y-2">
-        <div className="flex flex-wrap gap-4 text-xs font-semibold opacity-80">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#4f8f2a]" /> Kharif
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#2c6e8f]" /> Rabi
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#c98a0b]" /> Perennial
-          </span>
+      {/* Search + Category Filter + Season Legend */}
+      <div className="print:hidden space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="relative min-w-[240px] flex-1 max-w-md">
+            <Search
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 opacity-60"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search any crop, state, Hindi/Marathi name…"
+              aria-label="Search crops of India"
+              data-testid="crop-guide-search"
+              className="h-11 w-full rounded-full border border-agri-500/30 bg-white/85 pl-10 pr-4 text-sm font-medium text-[#1d1611] dark:bg-agri-950/70 dark:text-white"
+            />
+          </div>
+
+          <div className="flex flex-wrap gap-4 text-xs font-semibold opacity-85">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#4f8f2a]" /> Kharif
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#2c6e8f]" /> Rabi
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#e07a1f]" /> Zaid
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#c98a0b]" /> Perennial
+            </span>
+          </div>
         </div>
 
+        {/* Category Pills */}
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Crop categories">
+          <button
+            type="button"
+            onClick={() => setCategoryFilter('All')}
+            aria-pressed={categoryFilter === 'All'}
+            className={`rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+              categoryFilter === 'All'
+                ? 'border-[#4a3426] bg-[#4a3426] text-white'
+                : 'border-agri-500/25 bg-white/60 text-[#1d1611] dark:bg-agri-950/60 dark:text-white'
+            }`}
+          >
+            All ({INDIA_CROPS.length})
+          </button>
+          {CROP_CATEGORIES.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setCategoryFilter(cat)}
+              aria-pressed={categoryFilter === cat}
+              className={`rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+                categoryFilter === cat
+                  ? 'border-[#4a3426] bg-[#4a3426] text-white'
+                  : 'border-agri-500/25 bg-white/60 text-[#1d1611] dark:bg-agri-950/60 dark:text-white'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+
+        {/* Crop Chips */}
         <div className="flex flex-wrap gap-2">
-          {MAHARASHTRA_CROPS.map((item) => {
+          {visibleCrops.map((item) => {
             const active = item.id === crop.id;
             return (
               <button
@@ -146,6 +219,11 @@ export function CropGuideQrStudio({ compactHeading = false }: { compactHeading?:
               </button>
             );
           })}
+          {visibleCrops.length === 0 && (
+            <p className="text-sm opacity-75">
+              No matching crop found. Clear search to see all 24 crops.
+            </p>
+          )}
         </div>
       </div>
 
@@ -155,7 +233,10 @@ export function CropGuideQrStudio({ compactHeading = false }: { compactHeading?:
         <article className="glass-card rounded-3xl p-6 space-y-5">
           <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-agri-500/20 pb-4">
             <div>
-              <h2 className="font-display text-2xl font-extrabold sm:text-3xl">{crop.name}</h2>
+              <span className="text-xs font-bold uppercase tracking-wider opacity-70">
+                {crop.category} • Major States: {crop.majorStates}
+              </span>
+              <h2 className="mt-1 font-display text-2xl font-extrabold sm:text-3xl">{crop.name}</h2>
               <p className="text-lg font-bold text-[#4f8f2a] dark:text-[#8bd154]">{crop.local}</p>
             </div>
             <span className="inline-flex items-center gap-2 rounded-full bg-agri-500/15 px-3.5 py-1 text-xs font-bold">
@@ -242,9 +323,9 @@ export function CropGuideQrStudio({ compactHeading = false }: { compactHeading?:
           </div>
 
           <p className="rounded-xl border border-dashed border-[#2c6e8f] p-3 text-xs opacity-85">
-            Note: Figures above are typical Maharashtra regional ranges only. Confirm varieties,
-            spacing, and pest advice with your local <strong>Krishi Vigyan Kendra (KVK)</strong> or
-            agriculture officer.
+            Note: Figures above are typical Indian regional ranges only. Confirm local varieties,
+            spacing, and pest advice with your nearest <strong>Krishi Vigyan Kendra (KVK)</strong>{' '}
+            or agriculture officer.
           </p>
         </article>
 
@@ -335,7 +416,7 @@ export function CropGuideQrStudio({ compactHeading = false }: { compactHeading?:
       {/* Printable QR Label Sheet */}
       <section className="hidden print:block" aria-label="Printable QR label sheet">
         <h2 className="mb-4 text-xl font-extrabold text-black">
-          MANDISETU Crop Guide — Maharashtra QR Label Sheet
+          MANDISETU All-India Crop Guide — QR Label Sheet ({INDIA_CROPS.length} Crops)
         </h2>
         <div className="grid grid-cols-3 gap-4">
           {printLabels.map((item) => (
@@ -349,7 +430,9 @@ export function CropGuideQrStudio({ compactHeading = false }: { compactHeading?:
               />
               <p className="mt-1 font-bold">{item.name}</p>
               <p className="text-sm">{item.local}</p>
-              <p className="text-xs">{item.season} • Maharashtra</p>
+              <p className="text-xs">
+                {item.season} • {item.category}
+              </p>
             </div>
           ))}
         </div>
