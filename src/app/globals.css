@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-outfit: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-plus-jakarta: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --bg-primary: #f6faf7;
+  --bg-card: rgba(255, 255, 255, 0.88);
+  --text-primary: #0d2b1a;
+  --text-muted: #4b6355;
+  --border-subtle: rgba(25, 85, 48, 0.14);
+}
+
+.dark {
+  --bg-primary: #071a0f;
+  --bg-card: rgba(13, 43, 26, 0.74);
+  --text-primary: #f1f8f3;
+  --text-muted: #9eb9a8;
+  --border-subtle: rgba(139, 195, 155, 0.16);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+
+.glass-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-subtle);
+}
+
+.touch-target {
+  min-height: 48px;
+  min-width: 48px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

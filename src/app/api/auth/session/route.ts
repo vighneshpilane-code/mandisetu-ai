@@ -1,0 +1,105 @@
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
+import { handleApiError, AppError } from '@/lib/errors';
+import { checkRateLimit, getClientIdentifier } from '@/lib/security/rate-limit';
+import { sanitizeRecord } from '@/lib/security/sanitize';
+import { getSessionCookieOptions, isHttpsRequest, signSessionToken } from '@/lib/security/session';
+import {
+  demoOtpAuthProvider,
+  firebaseAuthProvider,
+  upsertFirestoreUserProfile,
+} from '@/lib/auth/firebase-admin';
+import {
+  SupportedLanguageSchema,
+  UserProfileSchema,
+  UserRoleSchema,
+  type UserProfile,
+} from '@/types';
+
+const OnboardingProfileSchema = z.object({
+  name: z.string().min(2).max(80),
+  role: UserRoleSchema,
+  language: SupportedLanguageSchema.default('en'),
+  state: z.string().min(2).max(60),
+  district: z.string().min(2).max(60),
+  primaryCrops: z.array(z.string().min(1)).min(1).max(10),
+});
+
+const SessionRequestSchema = z.object({
+  mode: z.enum(['firebase', 'demo']).default('demo'),
+  idToken: z.string().optional(),
+  otpCode: z.string().optional(),
+  phone: z.string().optional(),
+  profile: OnboardingProfileSchema.optional(),
+});
+
+export async function POST(request: Request) {
+  try {
+    const clientIp = getClientIdentifier(request);
+    const rate = checkRateLimit(`auth-session:${clientIp}`, 20, 60_000);
+    if (!rate.allowed) {
+      throw new AppError(
+        'Too many authentication attempts. Please wait a minute.',
+        429,
+        'RATE_LIMITED',
+      );
+    }
+
+    const rawBody = await request.json();
+    const parsed = SessionRequestSchema.parse(rawBody);
+
+    const provider = parsed.mode === 'firebase' ? firebaseAuthProvider : demoOtpAuthProvider;
+    const tokenOrOtp = parsed.mode === 'firebase' ? parsed.idToken : parsed.otpCode;
+    if (!tokenOrOtp) {
+      throw new AppError('Missing verification token or OTP code', 400, 'MISSING_TOKEN');
+    }
+
+    const identity = await provider.verifyServerToken(tokenOrOtp, parsed.phone);
+
+    let profile: UserProfile | null = identity.existingProfile ?? null;
+
+    if (parsed.profile) {
+      const sanitizedProfile = sanitizeRecord(parsed.profile);
+      profile = UserProfileSchema.parse({
+        uid: identity.uid,
+        phone: identity.phone,
+        name: sanitizedProfile.name,
+        role: sanitizedProfile.role,
+        language: sanitizedProfile.language,
+        state: sanitizedProfile.state,
+        district: sanitizedProfile.district,
+        primaryCrops: sanitizedProfile.primaryCrops,
+        createdAt: profile?.createdAt ?? new Date().toISOString(),
+      });
+      await upsertFirestoreUserProfile(profile);
+    }
+
+    if (!profile) {
+      return NextResponse.json({
+        authenticated: false,
+        needsOnboarding: true,
+        identity: {
+          uid: identity.uid,
+          phone: identity.phone,
+          authMode: identity.authMode,
+        },
+      });
+    }
+
+    const sessionToken = await signSessionToken(profile, identity.authMode);
+    const response = NextResponse.json({
+      authenticated: true,
+      needsOnboarding: false,
+      user: profile,
+      authMode: identity.authMode,
+    });
+    response.cookies.set({
+      ...getSessionCookieOptions(isHttpsRequest(request)),
+      value: sessionToken,
+    });
+
+    return response;
+  } catch (error) {
+    return handleApiError(error);
+  }
+}

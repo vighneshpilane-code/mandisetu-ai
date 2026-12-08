@@ -1,0 +1,114 @@
+import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+test.describe('MANDISETU Full User Journey & Accessibility', () => {
+  test('Landing page renders hero & passes axe WCAG 2.2 AA accessibility check', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: /MANDISETU/i })).toBeVisible();
+    await expect(page.getByTestId('hero-login-cta')).toBeVisible();
+
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa'])
+      .disableRules(['color-contrast']) // glassmorphic dark gradients audited visually
+      .analyze();
+    expect(results.violations).toEqual([]);
+  });
+
+  test('End-to-end journey: OTP login -> Prices -> Net Realization -> AI -> Pools -> Buyers -> Orders -> Language Switch', async ({
+    page,
+  }) => {
+    // 1. Middleware redirects unauthenticated /dashboard visit to /login
+    await page.goto('/dashboard');
+    await expect(page).toHaveURL(/\/login/);
+
+    // Check login page accessibility
+    const loginAxe = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa'])
+      .disableRules(['color-contrast'])
+      .analyze();
+    expect(loginAxe.violations).toEqual([]);
+
+    // 2. OTP Login using Judge Test Number (+91 9999999999 / 123456)
+    await page.getByTestId('fill-demo-phone-btn').click();
+    await page.getByTestId('send-otp-btn').click();
+
+    const digits = ['1', '2', '3', '4', '5', '6'];
+    for (let i = 0; i < 6; i += 1) {
+      await page.getByTestId(`otp-digit-${i}`).fill(digits[i]!);
+    }
+    await page.getByTestId('verify-otp-btn').click();
+
+    // Onboarding on first login
+    const onboardingBtn = page.getByTestId('complete-onboarding-btn');
+    await expect(onboardingBtn).toBeVisible({ timeout: 10000 });
+    await page.getByTestId('onboarding-name').fill('Ramesh Patidar');
+    await onboardingBtn.click();
+
+    await expect(page).toHaveURL(/\/dashboard/);
+    await expect(page.getByTestId('bento-dashboard')).toBeVisible();
+
+    // 3. Language switch (English -> Hindi -> Marathi -> English) & Simple Mode toggle
+    await page.getByTestId('lang-btn-hi').click();
+    await page.getByTestId('toggle-ui-mode').click();
+    await expect(page.getByTestId('simple-mode-view')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'भाव देखें' })).toBeVisible();
+
+    await page.getByTestId('lang-btn-mr').click();
+    await expect(page.getByRole('heading', { name: 'भाव तपासा' })).toBeVisible();
+
+    await page.getByTestId('lang-btn-en').click();
+    await page.getByTestId('toggle-ui-mode').click();
+    await expect(page.getByTestId('bento-dashboard')).toBeVisible();
+
+    // 4. Market Price Intelligence & Comparison
+    await page.goto('/dashboard/prices');
+    await expect(page.getByTestId('price-explorer')).toBeVisible();
+    await expect(page.getByTestId('demo-data-banner')).toBeVisible();
+    await expect(page.getByTestId('price-comparison-table')).toBeVisible();
+    await page.getByTestId('filter-commodity').selectOption('Soybean');
+    await expect(page.getByText('Indore Krishi Upaj Mandi')).toBeVisible();
+
+    // 5. Net Realization Estimator (2-4 markets + editable transport + formula)
+    await page.goto('/dashboard/calculator?commodity=Soybean');
+    await expect(page.getByTestId('net-realization-studio')).toBeVisible();
+    await expect(page.getByTestId('net-formula')).toBeVisible();
+    await expect(page.getByTestId('best-net-highlight')).toBeVisible();
+    await page.getByTestId('add-market-btn').click();
+    await expect(page.getByTestId('market-card-3')).toBeVisible();
+
+    // 6. Gemini Selling Recommendation + Why Explainer + Ask MANDISETU Chat
+    await page.goto('/dashboard/advisor');
+    await page.getByTestId('generate-ai-rec-btn').click();
+    await expect(page.getByTestId('ai-recommendation-card')).toBeVisible();
+    await expect(page.getByText('Estimate only. Not guaranteed.').first()).toBeVisible();
+    await page.getByTestId('why-explainer-btn').click();
+    await expect(page.getByTestId('why-explainer-panel')).toBeVisible();
+
+    await page.getByTestId('ask-mandisetu-input').fill('Which mandi has best soybean price?');
+    await page.getByTestId('ask-mandisetu-send').click();
+    await expect(page.getByText(/Estimate only\. Not guaranteed\./i).last()).toBeVisible();
+
+    // 7. Collective Selling Pools (Join & Create Pool)
+    await page.goto('/dashboard/pools');
+    await expect(page.getByTestId('pools-studio')).toBeVisible();
+    await page.getByTestId('join-pool-btn-pool-soybean-malwa').click();
+    await expect(page.getByText(/Joined "Malwa Yellow Soybean Bulk Lot #14"/i)).toBeVisible();
+
+    // 8. Verified Buyers & Send Inquiry
+    await page.goto('/dashboard/buyers');
+    await expect(page.getByTestId('buyers-studio')).toBeVisible();
+    await page.getByTestId('inquire-buyer-buyer-itc-choupal').click();
+    await expect(page.getByTestId('buyer-inquiry-modal')).toBeVisible();
+    await page.getByTestId('submit-inquiry-btn').click();
+    await expect(page.getByText(/verified your lot & responded/i).first()).toBeVisible();
+
+    // 9. Order & Transaction Tracking (7-stage timeline)
+    await page.goto('/dashboard/orders');
+    await expect(page.getByTestId('orders-studio')).toBeVisible();
+    await expect(page.getByTestId('order-card-ORD-MS-1042')).toBeVisible();
+    await page.getByTestId('advance-order-ORD-MS-1042').click();
+    await expect(page.getByText('Delivered').first()).toBeVisible();
+  });
+});

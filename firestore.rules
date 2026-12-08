@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function hasRole(role) {
+      return isSignedIn() && userDoc().role == role;
+    }
+
+    match /users/{uid} {
+      allow read: if isSignedIn() && request.auth.uid == uid;
+      allow create, update: if isSignedIn()
+        && request.auth.uid == uid
+        && request.resource.data.role in ['farmer', 'fpo', 'buyer']
+        && request.resource.data.uid == uid;
+      allow delete: if false;
+    }
+
+    match /pools/{poolId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && (hasRole('fpo') || hasRole('farmer'));
+      allow update: if isSignedIn() && (
+        hasRole('fpo') ||
+        (hasRole('farmer') && request.resource.data.commodity == resource.data.commodity)
+      );
+      allow delete: if hasRole('fpo');
+    }
+
+    match /buyers/{buyerId} {
+      allow read: if true;
+      allow write: if false; // Verified buyers managed via admin/seed only
+    }
+
+    match /inquiries/{inquiryId} {
+      allow read: if isSignedIn() && (
+        resource.data.senderUid == request.auth.uid ||
+        hasRole('buyer') ||
+        hasRole('fpo')
+      );
+      allow create: if isSignedIn() && request.resource.data.senderUid == request.auth.uid;
+      allow update: if isSignedIn() && (hasRole('buyer') || resource.data.senderUid == request.auth.uid);
+    }
+
+    match /orders/{orderId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if false;
+    }
+  }
+}
