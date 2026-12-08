@@ -15,7 +15,7 @@ const ServerEnvSchema = z.object({
   TWILIO_VERIFY_SID: z.string().optional().default(''),
   MSG91_AUTH_KEY: z.string().optional().default(''),
   MSG91_TEMPLATE_ID: z.string().optional().default(''),
-  NEXT_PUBLIC_DEMO_OTP_ENABLED: z.string().optional().default('true'),
+  NEXT_PUBLIC_DEMO_OTP_ENABLED: z.string().optional().default('false'),
 });
 
 export type ServerEnv = z.infer<typeof ServerEnvSchema>;
@@ -43,7 +43,7 @@ export function getServerEnv(): ServerEnv {
     TWILIO_VERIFY_SID: runtimeEnv['TWILIO_VERIFY_SID'],
     MSG91_AUTH_KEY: runtimeEnv['MSG91_AUTH_KEY'],
     MSG91_TEMPLATE_ID: runtimeEnv['MSG91_TEMPLATE_ID'],
-    NEXT_PUBLIC_DEMO_OTP_ENABLED: runtimeEnv['NEXT_PUBLIC_DEMO_OTP_ENABLED'] ?? 'true',
+    NEXT_PUBLIC_DEMO_OTP_ENABLED: runtimeEnv['NEXT_PUBLIC_DEMO_OTP_ENABLED'] ?? 'false',
   });
 
   if (!parsed.success) {

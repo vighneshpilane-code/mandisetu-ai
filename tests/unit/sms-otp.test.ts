@@ -123,6 +123,19 @@ describe('Backend SMS OTP Security (CSPRNG, Hash, Expiry, Rate Limit, Adapters)'
     await expect(sendSmsOtp('+919876500004', '5.5.5.5')).rejects.toThrow(/MSG91/);
   });
 
+  it('throws 503 SMS_NOT_CONFIGURED in production when no SMS provider is configured', async () => {
+    const prevNodeEnv = process.env.NODE_ENV;
+    (process.env as Record<string, string | undefined>).NODE_ENV = 'production';
+    process.env.NEXT_PUBLIC_DEMO_OTP_ENABLED = 'false';
+    resetEnvCache();
+
+    await expect(sendSmsOtp('+919876500005', '6.6.6.6')).rejects.toThrow(/not configured/i);
+
+    (process.env as Record<string, string | undefined>).NODE_ENV = prevNodeEnv;
+    delete process.env.NEXT_PUBLIC_DEMO_OTP_ENABLED;
+    resetEnvCache();
+  });
+
   it('supports Twilio Verify and MSG91 India DLT adapters via REST fetch', async () => {
     process.env.TWILIO_ACCOUNT_SID = 'AC123';
     process.env.TWILIO_AUTH_TOKEN = 'tok123';

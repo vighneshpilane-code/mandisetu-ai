@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { ArrowRight, CheckCircle2, KeyRound, Phone, ShieldCheck, Sprout } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Phone, ShieldCheck, Sprout } from 'lucide-react';
 import type { ConfirmationResult, RecaptchaVerifier } from 'firebase/auth';
 import {
   createInvisibleRecaptcha,
@@ -14,8 +14,6 @@ import {
   canResendOtp,
   isAttemptLimitReached,
   isValidOtpCode,
-  JUDGE_TEST_OTP,
-  JUDGE_TEST_PHONE,
   maskPhone,
   MAX_OTP_ATTEMPTS,
   normalizeIndianPhone,
@@ -247,11 +245,6 @@ export function PhoneLoginForm() {
     );
   };
 
-  const fillJudgeDemo = () => {
-    setPhoneInput(JUDGE_TEST_PHONE.replace('+91', ''));
-    setError(null);
-  };
-
   return (
     <div className="glass-card mx-auto w-full max-w-lg rounded-3xl p-6 shadow-glass sm:p-8">
       <div id="recaptcha-container" />
@@ -265,7 +258,7 @@ export function PhoneLoginForm() {
           <p className="text-xs opacity-75">
             {firebaseReady
               ? 'Secured by Firebase Phone Auth + Invisible reCAPTCHA'
-              : 'Judge Demo OTP Mode active (Firebase Test Number compatible)'}
+              : 'Secured by +91 Mobile SMS OTP Verification'}
           </p>
         </div>
       </div>
@@ -312,24 +305,6 @@ export function PhoneLoginForm() {
             <span>{loading ? 'Sending OTP…' : 'Send 6-Digit OTP'}</span>
             <ArrowRight className="h-5 w-5" />
           </button>
-
-          <div className="rounded-2xl border border-harvest-500/30 bg-harvest-500/10 p-4 text-xs">
-            <p className="font-bold text-harvest-700 dark:text-harvest-300">
-              Hackathon Judge Test Credentials
-            </p>
-            <p className="mt-1 opacity-85">
-              Phone: <code>+91 9999999999</code> • Test OTP: <code>{JUDGE_TEST_OTP}</code>
-            </p>
-            <button
-              type="button"
-              onClick={fillJudgeDemo}
-              data-testid="fill-demo-phone-btn"
-              className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-harvest-500 px-3 py-1.5 font-bold text-agri-950 transition hover:bg-harvest-400"
-            >
-              <KeyRound className="h-3.5 w-3.5" />
-              Use Judge Test Number
-            </button>
-          </div>
         </form>
       )}
 
@@ -342,11 +317,6 @@ export function PhoneLoginForm() {
                 {maskPhone(normalizedPhone)}
               </span>
             </p>
-            {authMode === 'sms-otp' && normalizedPhone === JUDGE_TEST_PHONE && (
-              <p className="mt-1 text-xs font-semibold text-harvest-600 dark:text-harvest-300">
-                Judge Test OTP: {JUDGE_TEST_OTP}
-              </p>
-            )}
           </div>
 
           <OtpInput

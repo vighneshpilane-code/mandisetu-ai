@@ -30,8 +30,8 @@ test.describe('MANDISETU Full User Journey & Accessibility', () => {
       .analyze();
     expect(loginAxe.violations).toEqual([]);
 
-    // 2. OTP Login using Judge Test Number (+91 9999999999 / 123456)
-    await page.getByTestId('fill-demo-phone-btn').click();
+    // 2. OTP Login using Playwright test number (+91 9999999999 / 123456)
+    await page.getByTestId('phone-input').fill('9999999999');
     await page.getByTestId('send-otp-btn').click();
 
     const digits = ['1', '2', '3', '4', '5', '6'];

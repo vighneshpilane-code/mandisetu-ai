@@ -11,6 +11,7 @@ import type * as SessionModule from '@/lib/security/session';
 import { signSessionToken } from '@/lib/security/session';
 import { resetRateLimits } from '@/lib/security/rate-limit';
 import { clearDataCache } from '@/lib/data/cache';
+import { resetEnvCache } from '@/lib/env';
 
 const mockUser = {
   uid: 'demo_919999999999',
@@ -52,7 +53,22 @@ describe('API Route Handlers Integration', () => {
     expect(body.prices[0].unit).toBe('Quintal');
   });
 
-  it('POST /api/auth/session verifies Judge Demo OTP and issues httpOnly cookie', async () => {
+  it('POST /api/auth/session rejects demo mode by default (403) and allows it only when explicitly enabled', async () => {
+    resetEnvCache();
+    delete process.env.NEXT_PUBLIC_DEMO_OTP_ENABLED;
+    const reqDisabled = new Request('http://localhost/api/auth/session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mode: 'demo',
+        otpCode: '123456',
+        phone: '+919999999999',
+      }),
+    });
+    expect((await postSession(reqDisabled)).status).toBe(403);
+
+    process.env.NEXT_PUBLIC_DEMO_OTP_ENABLED = 'true';
+    resetEnvCache();
     const req = new Request('http://localhost/api/auth/session', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -78,6 +94,8 @@ describe('API Route Handlers Integration', () => {
     expect(body.user.name).toBe('Ramesh Patidar');
     expect(res.headers.get('set-cookie')).toContain('mandisetu_session=');
 
+    delete process.env.NEXT_PUBLIC_DEMO_OTP_ENABLED;
+    resetEnvCache();
     const token = await signSessionToken(mockUser, 'demo');
     expect(token.split('.')).toHaveLength(2);
   });

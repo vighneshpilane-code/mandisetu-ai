@@ -162,6 +162,15 @@ export async function sendSmsOtp(
 
   const provider = detectConfiguredSmsProvider();
   const env = getServerEnv();
+  const testModeAllowed = env.NODE_ENV === 'test' || env.NEXT_PUBLIC_DEMO_OTP_ENABLED === 'true';
+
+  if (provider === 'hashed-local' && !testModeAllowed) {
+    throw new AppError(
+      'Real SMS OTP provider is not configured. Add Twilio Verify (TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_VERIFY_SID), MSG91 DLT (MSG91_AUTH_KEY, MSG91_TEMPLATE_ID), or Firebase Phone Auth keys in .env.local.',
+      503,
+      'SMS_NOT_CONFIGURED',
+    );
+  }
 
   if (provider === 'twilio-verify') {
     await sendViaTwilioVerify(phone);
@@ -169,9 +178,9 @@ export async function sendSmsOtp(
     return { sent: true, provider, expiresInSeconds: 300 };
   }
 
-  // Generate CSPRNG 6-digit OTP; in Judge Demo mode for the documented test number, use JUDGE_TEST_OTP
-  const isDemoTestPhone = env.NEXT_PUBLIC_DEMO_OTP_ENABLED === 'true' && phone === JUDGE_TEST_PHONE;
-  const code = isDemoTestPhone ? JUDGE_TEST_OTP : generateSecureOtpCode();
+  // Generate CSPRNG 6-digit OTP; in automated test mode for the test number, use JUDGE_TEST_OTP
+  const isTestPhone = testModeAllowed && phone === JUDGE_TEST_PHONE;
+  const code = isTestPhone ? JUDGE_TEST_OTP : generateSecureOtpCode();
 
   const salt = randomBytes(16).toString('hex');
   const hashHex = hashOtpCode(phone, code, salt);
@@ -185,7 +194,7 @@ export async function sendSmsOtp(
     used: false,
   });
 
-  if (provider === 'msg91-dlt' && !isDemoTestPhone) {
+  if (provider === 'msg91-dlt' && !isTestPhone) {
     await sendViaMsg91Dlt(phone, code);
     logger.info('Dispatched OTP via MSG91 DLT', { phoneLast4: phone.slice(-4) });
   } else {
