@@ -21,7 +21,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   access_denied: 'Google sign-in was cancelled.',
 };
 
-export function GoogleLoginCard() {
+export function GoogleLoginCard({ googleOAuthEnabled = false }: { googleOAuthEnabled?: boolean }) {
   const searchParams = useSearchParams();
   const { setUser, language, setLanguage } = useApp();
 
@@ -40,6 +40,7 @@ export function GoogleLoginCard() {
   const [selectedCrops, setSelectedCrops] = useState<string[]>(['Soybean', 'Onion']);
 
   const firebaseReady = isFirebaseClientConfigured();
+  const oauthReady = googleOAuthEnabled || firebaseReady;
 
   useEffect(() => {
     const errParam = searchParams.get('error');
@@ -283,33 +284,52 @@ export function GoogleLoginCard() {
             <div className="flex-grow border-t border-agri-500/25" />
           </div>
 
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() => void handleGoogleOAuthSignIn()}
-            data-testid="google-signin-btn"
-            className="touch-target flex w-full items-center justify-center gap-3 rounded-2xl bg-white px-6 py-3.5 text-base font-bold text-slate-900 shadow-xl transition hover:bg-slate-100 disabled:opacity-60"
-          >
-            <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                fill="#4285F4"
-                d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
-              />
-              <path
-                fill="#34A853"
-                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
-              />
-              <path
-                fill="#FBBC05"
-                d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
-              />
-              <path
-                fill="#EA4335"
-                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.91 6.72-4.91z"
-              />
-            </svg>
-            <span>Continue with Google (OAuth)</span>
-          </button>
+          {oauthReady ? (
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => void handleGoogleOAuthSignIn()}
+              data-testid="google-signin-btn"
+              className="touch-target flex w-full items-center justify-center gap-3 rounded-2xl bg-white px-6 py-3.5 text-base font-bold text-slate-900 shadow-xl transition hover:bg-slate-100 disabled:opacity-60"
+            >
+              <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="#4285F4"
+                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.91 6.72-4.91z"
+                />
+              </svg>
+              <span>Continue with Google (OAuth)</span>
+            </button>
+          ) : (
+            <div className="space-y-3 rounded-2xl border border-harvest-500/30 bg-harvest-500/10 p-4 text-xs">
+              <button
+                type="button"
+                onClick={() => setEmailInput('ramesh.farmer@gmail.com')}
+                data-testid="fill-demo-email-btn"
+                className="touch-target w-full rounded-xl bg-harvest-500 px-4 py-2.5 text-sm font-extrabold text-agri-950 transition hover:bg-harvest-400"
+              >
+                Use Sample Gmail (ramesh.farmer@gmail.com)
+              </button>
+              <p className="opacity-85">
+                <strong>Want the real Google Consent popup?</strong> Add{' '}
+                <code>GOOGLE_CLIENT_ID</code> &amp; <code>GOOGLE_CLIENT_SECRET</code> in{' '}
+                <code>.env.local</code> (Authorized Redirect URI:{' '}
+                <code>/api/auth/google/callback</code>) and restart the server.
+              </p>
+            </div>
+          )}
 
           <p className="flex items-center justify-center gap-1.5 text-center text-xs opacity-75">
             <ShieldCheck className="h-4 w-4 text-agri-500" />

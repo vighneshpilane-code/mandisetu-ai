@@ -2,8 +2,13 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { GoogleLoginCard } from '@/components/auth/GoogleLoginCard';
+import { isGoogleOAuthConfigured } from '@/lib/env';
+
+export const dynamic = 'force-dynamic';
 
 export default function LoginPage() {
+  const googleOAuthEnabled = isGoogleOAuthConfigured();
+
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-agri-950 via-agri-900 to-[#071a0f] px-4 py-12 text-white">
       <div className="pointer-events-none absolute -top-24 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-harvest-500/15 blur-3xl" />
@@ -21,7 +26,7 @@ export default function LoginPage() {
       <Suspense
         fallback={<div className="h-96 w-full max-w-lg animate-pulse rounded-3xl bg-agri-900/60" />}
       >
-        <GoogleLoginCard />
+        <GoogleLoginCard googleOAuthEnabled={googleOAuthEnabled} />
       </Suspense>
     </div>
   );

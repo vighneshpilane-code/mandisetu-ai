@@ -22,7 +22,7 @@ test.describe('MANDISETU Full User Journey & Accessibility', () => {
     // 1. Middleware redirects unauthenticated /dashboard visit to /login
     await page.goto('/dashboard');
     await expect(page).toHaveURL(/\/login/);
-    await expect(page.getByTestId('google-signin-btn')).toBeVisible();
+    await expect(page.getByTestId('email-signin-btn')).toBeVisible();
 
     // Check login page accessibility
     const loginAxe = await new AxeBuilder({ page })
