@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Moon, Sprout, Sun } from 'lucide-react';
+import { CalendarRange, Milk, Moon, Sprout, Sun } from 'lucide-react';
 import { useApp } from '@/components/providers/AppProvider';
 import { LanguageVoiceBar } from '@/components/shared/LanguageVoiceBar';
 import { LiveTicker } from '@/components/landing/LiveTicker';
@@ -31,6 +31,22 @@ export default function LandingPage() {
               className="touch-target inline-flex items-center rounded-full border border-[#e3ebe4]/30 bg-white/10 px-3.5 py-2 text-xs font-bold text-[#f6f8f5] hover:bg-white/20"
             >
               Crop Guide &amp; QR
+            </Link>
+            <Link
+              href="/finance"
+              data-testid="nav-year-finance"
+              className="touch-target inline-flex items-center gap-1.5 rounded-full border border-[#e0a526]/45 bg-[#e0a526]/15 px-3.5 py-2 text-xs font-bold text-[#f6f8f5] hover:bg-[#e0a526]/25"
+            >
+              <CalendarRange className="h-3.5 w-3.5 text-[#e0a526]" aria-hidden="true" />
+              Year Finance
+            </Link>
+            <Link
+              href="/dairy"
+              data-testid="nav-dairy-mode"
+              className="touch-target inline-flex items-center gap-1.5 rounded-full border border-sky-400/45 bg-sky-500/20 px-3.5 py-2 text-xs font-bold text-[#f6f8f5] hover:bg-sky-500/30"
+            >
+              <Milk className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
+              Dairy Mode
             </Link>
             <LanguageVoiceBar darkSurface />
             <button

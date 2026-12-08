@@ -6,10 +6,12 @@ import {
   BarChart3,
   Bot,
   Calculator,
+  CalendarRange,
   Handshake,
   LayoutDashboard,
   LogOut,
   Menu,
+  Milk,
   Moon,
   PackageCheck,
   QrCode,
@@ -25,13 +27,16 @@ import { LanguageVoiceBar } from '@/components/shared/LanguageVoiceBar';
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { t, user, setUser, uiMode, setUiMode, theme, toggleTheme } = useApp();
+  const { t, user, setUser, uiMode, setUiMode, dairyMode, setDairyMode, theme, toggleTheme } =
+    useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navItems = [
     { href: '/dashboard', label: t.nav.overview, icon: LayoutDashboard },
     { href: '/dashboard/prices', label: t.nav.prices, icon: BarChart3 },
     { href: '/dashboard/crop-guide', label: 'Crop Guide & QR', icon: QrCode },
+    { href: '/dashboard/finance', label: t.nav.finance, icon: CalendarRange },
+    { href: '/dashboard/dairy', label: t.nav.dairy, icon: Milk },
     { href: '/dashboard/calculator', label: t.nav.calculator, icon: Calculator },
     { href: '/dashboard/advisor', label: t.nav.advisor, icon: Bot },
     { href: '/dashboard/pools', label: t.nav.pools, icon: Users },
@@ -72,6 +77,21 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setDairyMode(!dairyMode)}
+              data-testid="toggle-dairy-mode"
+              aria-pressed={dairyMode}
+              className={`touch-target inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                dairyMode
+                  ? 'border-sky-500 bg-sky-600 text-white shadow'
+                  : 'border-sky-500/35 bg-sky-500/10 text-sky-700 dark:text-sky-300'
+              }`}
+            >
+              <Milk className="h-3.5 w-3.5" aria-hidden="true" />
+              {dairyMode ? t.dairyMode.active : t.dairyMode.inactive}
+            </button>
+
             <button
               type="button"
               onClick={() => setUiMode(uiMode === 'simple' ? 'advanced' : 'simple')}
@@ -163,7 +183,26 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </nav>
         </aside>
 
-        <main className="min-w-0 flex-1 space-y-6">{children}</main>
+        <main className="min-w-0 flex-1 space-y-6">
+          {dairyMode && pathname !== '/dashboard/dairy' && (
+            <div
+              data-testid="dairy-mode-banner"
+              className="print:hidden flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-sky-500/35 bg-sky-500/10 px-4 py-2.5 text-xs"
+            >
+              <span className="inline-flex items-center gap-2 font-semibold text-sky-700 dark:text-sky-300">
+                <Milk className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {t.dairyMode.banner}
+              </span>
+              <Link
+                href="/dashboard/dairy"
+                className="font-extrabold text-sky-700 underline dark:text-sky-300"
+              >
+                Open Dairy Mode &rarr;
+              </Link>
+            </div>
+          )}
+          {children}
+        </main>
       </div>
     </div>
   );

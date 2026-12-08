@@ -1,7 +1,16 @@
 'use client';
 
 import Link from 'next/link';
-import { BarChart3, Calculator, Mic, PackageCheck, Users, Volume2 } from 'lucide-react';
+import {
+  BarChart3,
+  Calculator,
+  CalendarRange,
+  Mic,
+  Milk,
+  PackageCheck,
+  Users,
+  Volume2,
+} from 'lucide-react';
 import { useState } from 'react';
 import { useApp } from '@/components/providers/AppProvider';
 import { speakText, startVoiceRecognition } from '@/lib/i18n/speech';
@@ -41,6 +50,20 @@ export function SimpleModeView() {
       desc: t.simpleMode.myOrdersDesc,
       icon: PackageCheck,
       gradient: 'from-emerald-600 to-teal-700',
+    },
+    {
+      href: '/dashboard/finance',
+      title: t.nav.finance,
+      desc: 'Track annual crop + dairy income, costs & profit (Apr–Mar)',
+      icon: CalendarRange,
+      gradient: 'from-amber-600 to-orange-700',
+    },
+    {
+      href: '/dashboard/dairy',
+      title: t.nav.dairy,
+      desc: 'Calculate Fat/SNF milk payout, herd yield & fodder ration',
+      icon: Milk,
+      gradient: 'from-sky-600 to-indigo-700',
     },
   ];
 
@@ -116,7 +139,7 @@ export function SimpleModeView() {
         )}
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map((card) => {
           const Icon = card.icon;
           return (

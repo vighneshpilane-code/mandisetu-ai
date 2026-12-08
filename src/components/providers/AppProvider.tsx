@@ -13,6 +13,8 @@ interface AppContextValue {
   t: TranslationBundle;
   uiMode: UiMode;
   setUiMode: (mode: UiMode) => void;
+  dairyMode: boolean;
+  setDairyMode: (v: boolean) => void;
   lowBandwidth: boolean;
   setLowBandwidth: (v: boolean) => void;
   theme: ThemeMode;
@@ -27,6 +29,7 @@ const AppContext = createContext<AppContextValue | null>(null);
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState<SupportedLanguage>('en');
   const [uiMode, setUiModeState] = useState<UiMode>('advanced');
+  const [dairyMode, setDairyModeState] = useState(false);
   const [lowBandwidth, setLowBandwidthState] = useState(false);
   const [theme, setTheme] = useState<ThemeMode>('dark');
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -58,6 +61,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (savedMode === 'simple' || savedMode === 'advanced') {
       setUiModeState(savedMode);
     }
+    const savedDairyMode = window.localStorage.getItem('mandisetu_dairy_mode') === 'true';
+    setDairyModeState(savedDairyMode);
     const savedTheme = window.localStorage.getItem('mandisetu_theme') as ThemeMode | null;
     if (savedTheme === 'light' || savedTheme === 'dark') {
       setTheme(savedTheme);
@@ -99,6 +104,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     window.localStorage.setItem('mandisetu_ui_mode', mode);
   };
 
+  const setDairyMode = (v: boolean) => {
+    setDairyModeState(v);
+    window.localStorage.setItem('mandisetu_dairy_mode', String(v));
+  };
+
   const setLowBandwidth = (v: boolean) => {
     setLowBandwidthState(v);
     window.localStorage.setItem('mandisetu_low_bw', String(v));
@@ -119,6 +129,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         t: getTranslations(language),
         uiMode,
         setUiMode,
+        dairyMode,
+        setDairyMode,
         lowBandwidth,
         setLowBandwidth,
         theme,

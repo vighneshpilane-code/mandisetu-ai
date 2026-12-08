@@ -7,7 +7,9 @@ import {
   BarChart3,
   Bot,
   Calculator,
+  CalendarRange,
   Handshake,
+  Milk,
   PackageCheck,
   Users,
 } from 'lucide-react';
@@ -18,7 +20,7 @@ import { AiEstimateBadge, DemoDataBanner, VerifiedDataBadge } from '@/components
 import type { CollectivePool, MarketPrice, OrderTransaction, VerifiedBuyer } from '@/types';
 
 export default function DashboardOverviewPage() {
-  const { uiMode, user } = useApp();
+  const { uiMode, dairyMode, setDairyMode, user } = useApp();
   const [prices, setPrices] = useState<MarketPrice[]>([]);
   const [isDemoData, setIsDemoData] = useState(false);
   const [pools, setPools] = useState<CollectivePool[]>([]);
@@ -174,6 +176,25 @@ export default function DashboardOverviewPage() {
               <Calculator className="h-4 w-4" />
               Net Realization Estimator
             </Link>
+            <Link
+              href="/dashboard/finance"
+              className="touch-target inline-flex items-center gap-2 rounded-2xl border border-harvest-500/40 bg-harvest-500/15 px-5 py-2.5 text-sm font-bold"
+            >
+              <CalendarRange className="h-4 w-4 text-harvest-500" />
+              Year Finance Ledger
+            </Link>
+            <button
+              type="button"
+              onClick={() => setDairyMode(!dairyMode)}
+              className={`touch-target inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-bold transition ${
+                dairyMode
+                  ? 'bg-sky-600 text-white shadow'
+                  : 'border border-sky-500/40 bg-sky-500/15 text-sky-700 dark:text-sky-300'
+              }`}
+            >
+              <Milk className="h-4 w-4" />
+              {dairyMode ? 'Dairy Mode: ON' : 'Switch to Dairy Mode'}
+            </button>
           </div>
         </div>
 

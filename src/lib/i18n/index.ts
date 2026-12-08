@@ -11,8 +11,15 @@ export interface TranslationBundle {
     pools: string;
     buyers: string;
     orders: string;
+    finance: string;
+    dairy: string;
     logout: string;
     login: string;
+  };
+  dairyMode: {
+    active: string;
+    inactive: string;
+    banner: string;
   };
   simpleMode: {
     title: string;
@@ -70,8 +77,16 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       pools: 'Collective Pools',
       buyers: 'Verified Buyers',
       orders: 'Orders & Tracking',
+      finance: 'Year Finance',
+      dairy: 'Dairy Mode',
       logout: 'Sign Out',
       login: 'Sign in with Google',
+    },
+    dairyMode: {
+      active: 'Dairy Mode: ON',
+      inactive: 'Dairy Mode: OFF',
+      banner:
+        'Dairy Mode Active — Tracking cattle milk Fat/SNF, fodder rations & annual dairy profit',
     },
     simpleMode: {
       title: 'Simple Farmer Mode',
@@ -128,8 +143,15 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       pools: 'सामूहिक पूल (FPO)',
       buyers: 'सत्यापित खरीदार',
       orders: 'ऑर्डर ट्रैकिंग',
+      finance: 'वार्षिक वित्त (साल)',
+      dairy: 'डेयरी मोड',
       logout: 'लॉग आउट',
       login: 'Google से लॉगिन',
+    },
+    dairyMode: {
+      active: 'डेयरी मोड: चालू',
+      inactive: 'डेयरी मोड: बंद',
+      banner: 'डेयरी मोड सक्रिय — दूध Fat/SNF दर, पशु चारा राशन और वार्षिक डेयरी आय ट्रैकिंग',
     },
     simpleMode: {
       title: 'सरल किसान मोड',
@@ -185,8 +207,15 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       pools: 'सामूहिक गट (FPO)',
       buyers: 'प्रमाणित खरेदीदार',
       orders: 'ऑर्डर ट्रॅकिंग',
+      finance: 'वार्षिक वित्त (वर्ष)',
+      dairy: 'डेअरी मोड',
       logout: 'लॉग आउट',
       login: 'Google ने लॉगिन',
+    },
+    dairyMode: {
+      active: 'डेअरी मोड: सुरू',
+      inactive: 'डेअरी मोड: बंद',
+      banner: 'डेअरी मोड सुरू — दूध Fat/SNF दर, पशुखाद्य प्रमाण आणि वार्षिक डेअरी नफा ट्रॅकिंग',
     },
     simpleMode: {
       title: 'सोपा शेतकरी मोड',

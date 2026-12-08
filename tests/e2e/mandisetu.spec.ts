@@ -106,6 +106,24 @@ test.describe('MANDISETU Full User Journey & Accessibility', () => {
     await expect(page.getByTestId('order-card-ORD-MS-1042')).toBeVisible();
     await page.getByTestId('advance-order-ORD-MS-1042').click();
     await expect(page.getByText('Delivered').first()).toBeVisible();
+
+    // 10. Dairy Mode Toggle + Farmer Finance of the Year in Dashboard
+    await page.getByTestId('toggle-dairy-mode').click();
+    await expect(page.getByTestId('dairy-mode-banner')).toBeVisible();
+
+    await page.goto('/dashboard/dairy');
+    await expect(page.getByTestId('dairy-mode-studio')).toBeVisible();
+    await page.getByTestId('milk-litres-input').fill('15');
+    await page.getByTestId('log-milk-shift-btn').click();
+    await expect(page.getByText(/Logged Morning Buffalo collection: 15L/i)).toBeVisible();
+
+    await page.goto('/dashboard/finance');
+    await expect(page.getByTestId('annual-finance-studio')).toBeVisible();
+    await expect(page.getByTestId('fy-net-profit')).toBeVisible();
+    await page.getByTestId('finance-amount-input').fill('25000');
+    await page.getByTestId('finance-desc-input').fill('Rabi Onion Bonus Lot');
+    await page.getByTestId('finance-submit-btn').click();
+    await expect(page.getByText(/Rabi Onion Bonus Lot/i).first()).toBeVisible();
   });
 
   test('Single-file One Season page (/season.html) renders interactions & passes axe check', async ({
@@ -168,6 +186,24 @@ test.describe('MANDISETU Full User Journey & Accessibility', () => {
     // Toggle dark theme
     await page.getByRole('button', { name: 'Switch to dark theme' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+    const axe = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa'])
+      .disableRules(['color-contrast'])
+      .analyze();
+    expect(axe.violations).toEqual([]);
+  });
+
+  test('Public Farmer Finance of the Year (/finance) & Dairy Mode (/dairy) work without login & pass axe', async ({
+    page,
+  }) => {
+    await page.goto('/finance');
+    await expect(page.getByTestId('annual-finance-studio')).toBeVisible();
+    await expect(page.getByTestId('fy-total-income')).toBeVisible();
+
+    await page.goto('/dairy');
+    await expect(page.getByTestId('dairy-mode-studio')).toBeVisible();
+    await expect(page.getByTestId('dairy-daily-litres')).toBeVisible();
 
     const axe = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa'])
