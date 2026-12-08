@@ -70,8 +70,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     void refreshSession();
 
+    if ('caches' in window) {
+      caches.delete('mandisetu-offline-v1').catch(() => undefined);
+    }
+
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+      navigator.serviceWorker
+        .register('/sw.js', { updateViaCache: 'none' })
+        .then((reg) => reg.update())
+        .catch(() => undefined);
     }
   }, [refreshSession]);
 
