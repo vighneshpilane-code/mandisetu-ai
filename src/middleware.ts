@@ -2,7 +2,14 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { SESSION_COOKIE_NAME, verifySessionToken } from '@/lib/security/session';
 
 const PROTECTED_PAGE_PREFIXES = ['/dashboard'];
-const PROTECTED_API_PREFIXES = ['/api/pools', '/api/orders', '/api/buyers/inquire', '/api/ai'];
+const PROTECTED_API_PREFIXES = [
+  '/api/pools',
+  '/api/orders',
+  '/api/buyers/inquire',
+  '/api/ai',
+  '/api/listings',
+  '/api/admin',
+];
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -47,5 +54,7 @@ export const config = {
     '/api/orders/:path*',
     '/api/buyers/inquire',
     '/api/ai/:path*',
+    '/api/listings/:path*',
+    '/api/admin/:path*',
   ],
 };

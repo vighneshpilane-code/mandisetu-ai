@@ -3,7 +3,10 @@ import { z } from 'zod';
 export const SupportedLanguageSchema = z.enum(['en', 'hi', 'mr']);
 export type SupportedLanguage = z.infer<typeof SupportedLanguageSchema>;
 
-export const UserRoleSchema = z.enum(['farmer', 'fpo', 'buyer']);
+export const PublicUserRoleSchema = z.enum(['farmer', 'fpo', 'buyer']);
+export type PublicUserRole = z.infer<typeof PublicUserRoleSchema>;
+
+export const UserRoleSchema = z.enum(['farmer', 'fpo', 'buyer', 'admin']);
 export type UserRole = z.infer<typeof UserRoleSchema>;
 
 export const UserProfileSchema = z.object({
@@ -189,3 +192,65 @@ export const OrderTransactionSchema = z.object({
   history: z.array(OrderHistoryEntrySchema),
 });
 export type OrderTransaction = z.infer<typeof OrderTransactionSchema>;
+
+export const CropListingStatusSchema = z.enum(['active', 'flagged', 'sold']);
+export type CropListingStatus = z.infer<typeof CropListingStatusSchema>;
+
+export const CropListingSchema = z.object({
+  id: z.string(),
+  sellerUid: z.string(),
+  sellerName: z.string().min(2).max(80),
+  commodity: z.string().min(1).max(60),
+  variety: z.string().min(1).max(60),
+  grade: z.string().min(1).max(30),
+  quantityQuintals: z.number().positive().max(25000),
+  expectedPricePerQuintal: z.number().positive().max(200000),
+  state: z.string().min(2).max(60),
+  district: z.string().min(2).max(60),
+  harvestReadyDate: z.string(),
+  photoUrl: z.string().max(400000).optional(),
+  notes: z.string().max(400),
+  status: CropListingStatusSchema.default('active'),
+  inquiryCount: z.number().int().nonnegative().default(0),
+  createdAt: z.string(),
+});
+export type CropListing = z.infer<typeof CropListingSchema>;
+
+export interface MarketplaceInquiry {
+  id: string;
+  listingId: string;
+  commodity: string;
+  sellerName: string;
+  buyerUid: string;
+  buyerName: string;
+  quantityQuintals: number;
+  offeredPricePerQuintal: number;
+  message: string;
+  status: 'Pending' | 'Accepted' | 'Declined';
+  createdAt: string;
+}
+
+export interface WeatherDayPoint {
+  date: string;
+  tempMaxC: number;
+  tempMinC: number;
+  rainMm: number;
+  windKmh: number;
+}
+
+export interface AgriWeatherResponse {
+  district: string;
+  latitude: number;
+  longitude: number;
+  source: string;
+  fetchedAt: string;
+  isLive: boolean;
+  fallbackReason?: string;
+  current: {
+    tempC: number;
+    windKmh: number;
+    rainMm: number;
+    advisory: string;
+  } | null;
+  daily: WeatherDayPoint[];
+}

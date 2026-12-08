@@ -6,7 +6,7 @@ test.describe('MANDISETU Full User Journey & Accessibility', () => {
     page,
   }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: /MANDISETU/i })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /MANDISETU/i })).toBeVisible();
     await expect(page.getByTestId('hero-login-cta')).toBeVisible();
     await expect(page.getByTestId('qr-code-box')).toBeVisible();
     await expect(page.locator('[data-testid="qr-code-box"] svg')).toBeVisible();
@@ -124,6 +124,27 @@ test.describe('MANDISETU Full User Journey & Accessibility', () => {
     await page.getByTestId('finance-desc-input').fill('Rabi Onion Bonus Lot');
     await page.getByTestId('finance-submit-btn').click();
     await expect(page.getByText(/Rabi Onion Bonus Lot/i).first()).toBeVisible();
+
+    // 11. Crop Marketplace + Weather/Schemes + Profile RBAC + Admin Analytics
+    await page.goto('/dashboard/marketplace');
+    await expect(page.getByTestId('marketplace-studio')).toBeVisible();
+    await page.getByTestId('toggle-create-listing-btn').click();
+    await page.getByTestId('publish-listing-btn').click();
+    await expect(page.getByText(/Published listing LST-/i)).toBeVisible();
+
+    await page.goto('/dashboard/advisory');
+    await expect(page.getByTestId('weather-schemes-studio')).toBeVisible();
+    await expect(page.getByText(/PM-KISAN/i)).toBeVisible();
+
+    await page.goto('/dashboard/profile');
+    await expect(page.getByTestId('profile-settings-studio')).toBeVisible();
+    await page.getByTestId('profile-role-select').selectOption('fpo');
+    await page.getByTestId('save-profile-btn').click();
+    await expect(page.getByText(/Profile & role preferences updated/i)).toBeVisible();
+
+    await page.goto('/dashboard/admin');
+    await expect(page.getByTestId('admin-analytics-studio')).toBeVisible();
+    await expect(page.getByTestId('admin-users-count')).toBeVisible();
   });
 
   test('Single-file One Season page (/season.html) renders interactions & passes axe check', async ({
@@ -222,7 +243,15 @@ test.describe('MANDISETU Full User Journey & Accessibility', () => {
     const unauthPools = await request.post('/api/pools', { data: {} });
     expect(unauthPools.status()).toBe(401);
 
-    // 2. Malformed JSON -> 400
+    // 2. SEO metadata endpoints
+    const robotsRes = await request.get('/robots.txt');
+    expect(robotsRes.status()).toBe(200);
+    expect(await robotsRes.text()).toContain('Sitemap:');
+    const sitemapRes = await request.get('/sitemap.xml');
+    expect(sitemapRes.status()).toBe(200);
+    expect(await sitemapRes.text()).toContain('/crop-guide');
+
+    // 3. Malformed JSON -> 400
     const badJson = await request.post('/api/auth/session', {
       headers: { 'Content-Type': 'application/json' },
       data: '{not-valid-json',

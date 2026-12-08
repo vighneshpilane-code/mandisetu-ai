@@ -7,6 +7,7 @@ import {
   Bot,
   Calculator,
   CalendarRange,
+  CloudSun,
   Handshake,
   LayoutDashboard,
   LogOut,
@@ -15,8 +16,11 @@ import {
   Moon,
   PackageCheck,
   QrCode,
+  ShieldCheck,
+  ShoppingBag,
   Sprout,
   Sun,
+  UserCog,
   Users,
   X,
 } from 'lucide-react';
@@ -34,14 +38,18 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const navItems = [
     { href: '/dashboard', label: t.nav.overview, icon: LayoutDashboard },
     { href: '/dashboard/prices', label: t.nav.prices, icon: BarChart3 },
+    { href: '/dashboard/marketplace', label: 'Crop Marketplace', icon: ShoppingBag },
     { href: '/dashboard/crop-guide', label: 'Crop Guide & QR', icon: QrCode },
     { href: '/dashboard/finance', label: t.nav.finance, icon: CalendarRange },
     { href: '/dashboard/dairy', label: t.nav.dairy, icon: Milk },
     { href: '/dashboard/calculator', label: t.nav.calculator, icon: Calculator },
     { href: '/dashboard/advisor', label: t.nav.advisor, icon: Bot },
+    { href: '/dashboard/advisory', label: 'Weather & Schemes', icon: CloudSun },
     { href: '/dashboard/pools', label: t.nav.pools, icon: Users },
     { href: '/dashboard/buyers', label: t.nav.buyers, icon: Handshake },
     { href: '/dashboard/orders', label: t.nav.orders, icon: PackageCheck },
+    { href: '/dashboard/admin', label: 'Admin Analytics', icon: ShieldCheck },
+    { href: '/dashboard/profile', label: 'Profile & Settings', icon: UserCog },
   ];
 
   const handleLogout = async () => {

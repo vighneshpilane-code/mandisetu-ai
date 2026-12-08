@@ -17,15 +17,15 @@ import {
 } from '@/lib/auth/firebase-admin';
 import { getServerEnv } from '@/lib/env';
 import {
+  PublicUserRoleSchema,
   SupportedLanguageSchema,
   UserProfileSchema,
-  UserRoleSchema,
   type UserProfile,
 } from '@/types';
 
 const OnboardingProfileSchema = z.object({
   name: z.string().min(2).max(80),
-  role: UserRoleSchema,
+  role: PublicUserRoleSchema,
   language: SupportedLanguageSchema.default('en'),
   state: z.string().min(2).max(60),
   district: z.string().min(2).max(60),

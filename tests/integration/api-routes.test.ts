@@ -12,6 +12,12 @@ import { POST as postAdvanceOrder } from '@/app/api/orders/[id]/advance/route';
 import { POST as postJoinPool } from '@/app/api/pools/[id]/join/route';
 import { GET as getPools, POST as postPools } from '@/app/api/pools/route';
 import { POST as postInquire } from '@/app/api/buyers/inquire/route';
+import { GET as getAdminMetrics } from '@/app/api/admin/metrics/route';
+import { POST as postModerateListing } from '@/app/api/admin/listings/[id]/moderate/route';
+import { GET as getListings, POST as postListings } from '@/app/api/listings/route';
+import { DELETE as deleteListing } from '@/app/api/listings/[id]/route';
+import { POST as postListingInquire } from '@/app/api/listings/[id]/inquire/route';
+import { GET as getWeather } from '@/app/api/weather/route';
 import * as SessionModule from '@/lib/security/session';
 import { signOnboardingToken, signSessionToken } from '@/lib/security/session';
 import { resetRateLimits } from '@/lib/security/rate-limit';
@@ -309,5 +315,105 @@ describe('API Route Handlers Integration', () => {
         )
       ).status,
     ).toBe(401);
+  });
+
+  it('prevents role self-escalation to admin, enforces RBAC on listing moderation & runs marketplace/weather/admin routes', async () => {
+    // Role escalation check: farmer cannot PATCH self to 'admin'
+    const escRes = await patchMe(
+      new Request('http://localhost/api/auth/me', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role: 'admin' }),
+      }),
+    );
+    expect(escRes.status).toBe(400);
+
+    // Farmer cannot moderate listings -> 403 FORBIDDEN
+    const forbiddenMod = await postModerateListing(
+      new Request('http://localhost/api/admin/listings/LST-101/moderate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'flagged' }),
+      }),
+      { params: Promise.resolve({ id: 'LST-101' }) },
+    );
+    expect(forbiddenMod.status).toBe(403);
+
+    // Marketplace CRUD + inquiry
+    const listCreateRes = await postListings(
+      new Request('http://localhost/api/listings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          commodity: 'Soybean',
+          variety: 'JS-335',
+          grade: 'FAQ',
+          quantityQuintals: 40,
+          expectedPricePerQuintal: 4880,
+          state: 'Maharashtra',
+          district: 'Latur',
+          harvestReadyDate: '2026-12-12',
+          notes: 'Clean seed',
+        }),
+      }),
+    );
+    expect(listCreateRes.status).toBe(201);
+    const createdListing = (await listCreateRes.json()).listing;
+
+    const listFetchRes = await getListings(
+      new Request('http://localhost/api/listings?commodity=Soybean'),
+    );
+    expect(listFetchRes.status).toBe(200);
+
+    const listInqRes = await postListingInquire(
+      new Request(`http://localhost/api/listings/${createdListing.id}/inquire`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          quantityQuintals: 20,
+          offeredPricePerQuintal: 4850,
+          message: 'Interested in 20 Q lot',
+        }),
+      }),
+      { params: Promise.resolve({ id: createdListing.id }) },
+    );
+    expect(listInqRes.status).toBe(201);
+
+    // Admin metrics route returns live calculated values
+    const metricsRes = await getAdminMetrics();
+    expect(metricsRes.status).toBe(200);
+    const metricsBody = await metricsRes.json();
+    expect(metricsBody.marketplace.totalListings).toBeGreaterThanOrEqual(4);
+    expect(metricsBody.marketDataHealth.totalQuotes).toBeGreaterThanOrEqual(24);
+
+    // FPO role can moderate listing, and owner can delete it
+    vi.mocked(SessionModule.getServerSession).mockResolvedValueOnce({
+      user: { ...mockUser, role: 'fpo' },
+      exp: Math.floor(Date.now() / 1000) + 3600,
+      authMode: 'google',
+    });
+    const okMod = await postModerateListing(
+      new Request(`http://localhost/api/admin/listings/${createdListing.id}/moderate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'flagged' }),
+      }),
+      { params: Promise.resolve({ id: createdListing.id }) },
+    );
+    expect(okMod.status).toBe(200);
+
+    const delRes = await deleteListing(
+      new Request(`http://localhost/api/listings/${createdListing.id}`, { method: 'DELETE' }),
+      { params: Promise.resolve({ id: createdListing.id }) },
+    );
+    expect(delRes.status).toBe(200);
+
+    // Weather route returns safe response (live or offline fallback)
+    const weatherRes = await getWeather(
+      new Request('http://localhost/api/weather?district=Nashik'),
+    );
+    expect(weatherRes.status).toBe(200);
+    const weatherBody = await weatherRes.json();
+    expect(weatherBody.district).toBe('Nashik');
   });
 });

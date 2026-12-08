@@ -8,7 +8,7 @@ import {
 } from '@/lib/security/session';
 import { handleApiError, AppError } from '@/lib/errors';
 import { sanitizeRecord } from '@/lib/security/sanitize';
-import { SupportedLanguageSchema, UserRoleSchema } from '@/types';
+import { PublicUserRoleSchema, SupportedLanguageSchema } from '@/types';
 import { upsertFirestoreUserProfile } from '@/lib/auth/firebase-admin';
 
 export async function GET() {
@@ -24,10 +24,12 @@ export async function GET() {
 }
 
 const PatchUserSchema = z.object({
+  name: z.string().min(2).max(80).optional(),
   language: SupportedLanguageSchema.optional(),
-  role: UserRoleSchema.optional(),
+  role: PublicUserRoleSchema.optional(),
   district: z.string().min(2).max(60).optional(),
   state: z.string().min(2).max(60).optional(),
+  primaryCrops: z.array(z.string().min(1).max(60)).min(1).max(10).optional(),
 });
 
 export async function PATCH(request: Request) {

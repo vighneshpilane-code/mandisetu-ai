@@ -45,14 +45,33 @@ export async function getFirestoreUserProfile(uid: string): Promise<UserProfile 
 }
 
 export async function upsertFirestoreUserProfile(profile: UserProfile): Promise<void> {
+  localProfileStore.set(profile.uid, profile);
   const app = getAdminApp();
   if (!app) {
-    localProfileStore.set(profile.uid, profile);
     return;
   }
 
   const db = getFirestore(app);
   await db.collection('users').doc(profile.uid).set(profile, { merge: true });
+}
+
+export function getKnownUserStats() {
+  const users = Array.from(localProfileStore.values());
+  return {
+    totalRegisteredUsers: users.length,
+    farmers: users.filter((u) => u.role === 'farmer').length,
+    buyers: users.filter((u) => u.role === 'buyer').length,
+    fpos: users.filter((u) => u.role === 'fpo').length,
+    admins: users.filter((u) => u.role === 'admin').length,
+    recentUsers: users.slice(0, 10).map((u) => ({
+      uid: u.uid,
+      name: u.name,
+      role: u.role,
+      state: u.state,
+      district: u.district,
+      createdAt: u.createdAt,
+    })),
+  };
 }
 
 export const firebaseAuthProvider: AuthProvider = {

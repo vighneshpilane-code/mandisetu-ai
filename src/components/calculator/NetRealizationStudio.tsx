@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Award, Calculator, Plus, Trash2 } from 'lucide-react';
+import { Award, Calculator, Copy, Download, Plus, Trash2 } from 'lucide-react';
 import {
   Bar,
   BarChart,
@@ -27,6 +27,7 @@ export function NetRealizationStudio({ initialCommodity }: { initialCommodity?: 
   const [quantity, setQuantity] = useState(30);
   const [allPrices, setAllPrices] = useState<MarketPrice[]>([]);
   const [markets, setMarkets] = useState<NetRealizationInput[]>([]);
+  const [shareNote, setShareNote] = useState<string | null>(null);
 
   useEffect(() => {
     fetch('/api/prices')
@@ -92,6 +93,35 @@ export function NetRealizationStudio({ initialCommodity }: { initialCommodity?: 
     setMarkets((prev) => prev.filter((_, i) => i !== idx));
   };
 
+  const handleDownloadCsv = () => {
+    const header =
+      'Market,Commodity,Gross_INR,Total_Costs_INR,Net_Realization_INR,Net_Per_Quintal_INR';
+    const rows = comparison.results.map(
+      (r) =>
+        `"${r.marketName}","${r.commodity}",${r.grossRevenue},${r.totalCosts},${r.netRealization},${r.netPerQuintal}`,
+    );
+    const csv = [header, ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `mandisetu-net-${commodity.toLowerCase().replace(/[^a-z0-9]/g, '-')}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleCopySummary = async () => {
+    const best = comparison.results.find((r) => r.marketId === comparison.bestMarketId);
+    if (!best) return;
+    const text = `MANDISETU Net Realization Estimate (${commodity}, ${quantity} Q / ${quantity * 100} kg): Best Mandi ${best.marketName} -> Net ₹${best.netRealization.toLocaleString('en-IN')} (₹${best.netPerQuintal.toLocaleString('en-IN')}/Q). Estimate only. Not guaranteed.`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setShareNote('Copied calculation summary to clipboard!');
+    } catch {
+      setShareNote(text);
+    }
+  };
+
   const waterfallData = comparison.results.map((r) => ({
     name: r.marketName.split(' ').slice(0, 2).join(' '),
     'Net in Hand': r.netRealization,
@@ -139,7 +169,7 @@ export function NetRealizationStudio({ initialCommodity }: { initialCommodity?: 
             </select>
           </label>
           <label className="text-xs font-bold">
-            Quantity (Quintals)
+            Quantity (Quintals = {quantity * 100} kg)
             <input
               type="number"
               min={1}
@@ -147,22 +177,47 @@ export function NetRealizationStudio({ initialCommodity }: { initialCommodity?: 
               value={quantity}
               onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
               data-testid="calc-quantity"
-              className="mt-1 block h-11 w-32 rounded-xl border border-agri-500/30 bg-white/80 px-3 text-sm dark:bg-agri-950/70"
+              className="mt-1 block h-11 w-36 rounded-xl border border-agri-500/30 bg-white/80 px-3 text-sm dark:bg-agri-950/70"
             />
           </label>
         </div>
 
-        <button
-          type="button"
-          onClick={addMarketColumn}
-          disabled={markets.length >= 4}
-          data-testid="add-market-btn"
-          className="touch-target inline-flex items-center gap-2 rounded-xl bg-agri-600 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-40"
-        >
-          <Plus className="h-4 w-4" />
-          Add Market ({markets.length}/4)
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={handleDownloadCsv}
+            data-testid="download-calc-csv-btn"
+            className="touch-target inline-flex items-center gap-1.5 rounded-xl border border-agri-500/35 bg-agri-500/10 px-3.5 py-2.5 text-xs font-bold"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            Export CSV
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleCopySummary()}
+            className="touch-target inline-flex items-center gap-1.5 rounded-xl border border-agri-500/35 bg-agri-500/10 px-3.5 py-2.5 text-xs font-bold"
+          >
+            <Copy className="h-4 w-4" aria-hidden="true" />
+            Share Summary
+          </button>
+          <button
+            type="button"
+            onClick={addMarketColumn}
+            disabled={markets.length >= 4}
+            data-testid="add-market-btn"
+            className="touch-target inline-flex items-center gap-2 rounded-xl bg-agri-600 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-40"
+          >
+            <Plus className="h-4 w-4" />
+            Add Market ({markets.length}/4)
+          </button>
+        </div>
       </div>
+
+      {shareNote && (
+        <p role="status" className="rounded-xl bg-agri-500/15 px-4 py-2 text-xs font-semibold">
+          {shareNote}
+        </p>
+      )}
 
       {/* Best Net Summary */}
       {comparison.bestMarketId && (

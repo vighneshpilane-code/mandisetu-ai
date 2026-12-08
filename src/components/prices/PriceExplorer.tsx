@@ -5,9 +5,12 @@ import Link from 'next/link';
 import {
   ArrowUpDown,
   BarChart2,
+  Bell,
   Calculator,
+  Download,
   Filter,
   LayoutGrid,
+  RefreshCw,
   Table as TableIcon,
 } from 'lucide-react';
 import {
@@ -48,20 +51,18 @@ export function PriceExplorer() {
   const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
   const [sortKey, setSortKey] = useState<SortKey>('modalPrice');
   const [sortAsc, setSortAsc] = useState(false);
+  const [alertTargetPrice, setAlertTargetPrice] = useState<number>(4800);
 
-  useEffect(() => {
-    let active = true;
+  const loadPrices = () => {
     setLoading(true);
     fetch('/api/prices')
       .then((res) => res.json())
       .then((payload: PricesPayload) => {
-        if (!active) return;
         setData(payload);
         setOfflineUsed(false);
         window.localStorage.setItem('mandisetu_last_prices', JSON.stringify(payload));
       })
       .catch(() => {
-        if (!active) return;
         const cached = window.localStorage.getItem('mandisetu_last_prices');
         if (cached) {
           setData(JSON.parse(cached) as PricesPayload);
@@ -69,12 +70,14 @@ export function PriceExplorer() {
         }
       })
       .finally(() => {
-        if (active) setLoading(false);
+        setLoading(false);
       });
+  };
 
-    return () => {
-      active = false;
-    };
+  useEffect(() => {
+    const savedAlert = window.localStorage.getItem('mandisetu_price_alert_inr');
+    if (savedAlert && Number(savedAlert) > 0) setAlertTargetPrice(Number(savedAlert));
+    loadPrices();
   }, []);
 
   const districts = useMemo(() => {
@@ -126,6 +129,23 @@ export function PriceExplorer() {
     }
   };
 
+  const handleDownloadPricesCsv = () => {
+    const header =
+      'Market,State,District,Commodity,Variety,Grade,Min_INR,Max_INR,Modal_INR,ArrivalDate,Source';
+    const rows = (data?.prices ?? []).map(
+      (p) =>
+        `"${p.market}","${p.state}","${p.district}","${p.commodity}","${p.variety}","${p.grade}",${p.minPrice},${p.maxPrice},${p.modalPrice},${p.arrivalDate},"${p.source}"`,
+    );
+    const csv = [header, ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'mandisetu-mandi-prices.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   if (loading) {
     return (
       <div className="space-y-4">
@@ -147,15 +167,57 @@ export function PriceExplorer() {
             grades.
           </p>
         </div>
-        <Link
-          href={`/dashboard/calculator?commodity=${encodeURIComponent(
-            commodityFilter === 'All' ? 'Soybean' : commodityFilter,
-          )}`}
-          className="touch-target inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-harvest-500 to-saffron-500 px-4 py-2.5 text-sm font-bold text-agri-950 shadow"
-        >
-          <Calculator className="h-4 w-4" />
-          Compare Net Profit
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={loadPrices}
+            className="touch-target inline-flex items-center gap-1.5 rounded-2xl border border-agri-500/35 bg-agri-500/10 px-3.5 py-2.5 text-xs font-bold"
+          >
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            Refresh Feed
+          </button>
+          <button
+            type="button"
+            onClick={handleDownloadPricesCsv}
+            className="touch-target inline-flex items-center gap-1.5 rounded-2xl border border-agri-500/35 bg-agri-500/10 px-3.5 py-2.5 text-xs font-bold"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            Export CSV
+          </button>
+          <Link
+            href={`/dashboard/calculator?commodity=${encodeURIComponent(
+              commodityFilter === 'All' ? 'Soybean' : commodityFilter,
+            )}`}
+            className="touch-target inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-harvest-500 to-saffron-500 px-4 py-2.5 text-sm font-bold text-agri-950 shadow"
+          >
+            <Calculator className="h-4 w-4" />
+            Compare Net Profit
+          </Link>
+        </div>
+      </div>
+
+      {/* Price Target Alert Bar */}
+      <div className="glass-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 text-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <Bell className="h-4 w-4 text-harvest-500" aria-hidden="true" />
+          <span className="font-bold">Price Alert Threshold (₹/Q):</span>
+          <input
+            type="number"
+            aria-label="Target price alert in INR per quintal"
+            min={100}
+            value={alertTargetPrice}
+            onChange={(e) => {
+              const val = Math.max(100, Number(e.target.value) || 100);
+              setAlertTargetPrice(val);
+              window.localStorage.setItem('mandisetu_price_alert_inr', String(val));
+            }}
+            className="h-9 w-28 rounded-lg border border-agri-500/30 bg-[var(--bg-primary)] px-2.5 font-bold"
+          />
+        </div>
+        <span className="font-semibold text-agri-700 dark:text-agri-300">
+          {filteredPrices.filter((p) => p.modalPrice >= alertTargetPrice).length} matching mandi
+          quotes meet or exceed ₹{alertTargetPrice.toLocaleString('en-IN')}/Q
+        </span>
       </div>
 
       {data?.isDemoData && <DemoDataBanner reason={data.fallbackReason} />}

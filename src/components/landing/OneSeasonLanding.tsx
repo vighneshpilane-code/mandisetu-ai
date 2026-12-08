@@ -804,6 +804,51 @@ export function OneSeasonLanding() {
               </button>
             </form>
           </div>
+
+          {/* Hackathon Judge Overview: Problem -> Solution -> Tech Stack -> Scope */}
+          <div className="rounded-3xl border border-[#4a3426]/20 bg-white/95 p-6 text-[#1d1611] shadow-sm space-y-5">
+            <div>
+              <span className="rounded-full bg-[#4a3426] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#f6f8f5]">
+                PS2 Architecture &amp; Social Impact
+              </span>
+              <h2 className="mt-2 font-display text-2xl font-extrabold">
+                Why MANDISETU: From Price Opacity to Collective Farmer Power
+              </h2>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-3 text-xs leading-relaxed">
+              <div className="rounded-2xl bg-[#e3ebe4]/75 p-4 space-y-1.5">
+                <h3 className="font-display text-base font-extrabold text-[#4a3426]">
+                  1. The Problem
+                </h3>
+                <p>
+                  Smallholder farmers lose margin to mandi price opacity, unfactored transport &amp;
+                  commission costs, distress post-harvest selling, and fragmented small lots with
+                  zero bargaining leverage.
+                </p>
+              </div>
+              <div className="rounded-2xl bg-[#e3ebe4]/75 p-4 space-y-1.5">
+                <h3 className="font-display text-base font-extrabold text-[#2f6b18]">
+                  2. Our Solution
+                </h3>
+                <p>
+                  Agmarknet-normalized comparison across 24 crops &amp; 10 states, exact Net
+                  Realization Calculator, grounded EN/HI/MR Gemini AI, FPO Collective Pools, Crop
+                  Marketplace, Year Finance + Dairy Mode, and Offline QR crop cards.
+                </p>
+              </div>
+              <div className="rounded-2xl bg-[#e3ebe4]/75 p-4 space-y-1.5">
+                <h3 className="font-display text-base font-extrabold text-[#2c6e8f]">
+                  3. Tech Stack &amp; Future Scope
+                </h3>
+                <p>
+                  Next.js 15 App Router, TypeScript strict mode, Zodiac-validated APIs, HMAC
+                  httpOnly cookies + OAuth 2.0, Gemini 2.5 Flash, Open-Meteo Weather, and Recharts.
+                  Roadmap: live e-NAM auction sync &amp; UPI escrow.
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 

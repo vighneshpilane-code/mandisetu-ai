@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { AlertCircle, Bot, HelpCircle, Mic, Send, Sparkles, Volume2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { AlertCircle, Bot, HelpCircle, Mic, Send, Sparkles, Trash2, Volume2 } from 'lucide-react';
 import { useApp } from '@/components/providers/AppProvider';
 import type { AIRecommendation } from '@/types';
 import { AiEstimateBadge, VerifiedDataBadge } from '@/components/shared/Badges';
@@ -30,6 +30,26 @@ export function GeminiAdvisorStudio({ initialQuery }: { initialQuery?: string })
   const [listening, setListening] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('mandisetu_ai_chat_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved) as ChatMessage[];
+        if (Array.isArray(parsed)) setMessages(parsed.slice(-20));
+      }
+    } catch {
+      // ignore invalid stored chat
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('mandisetu_ai_chat_v1', JSON.stringify(messages.slice(-20)));
+    } catch {
+      // ignore storage quota
+    }
+  }, [messages]);
 
   const handleGenerate = async () => {
     if (loading) return;
@@ -319,12 +339,24 @@ export function GeminiAdvisorStudio({ initialQuery }: { initialQuery?: string })
 
       {/* Ask MANDISETU Chat + Voice Q&A */}
       <div className="glass-card rounded-3xl p-6 space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="inline-flex items-center gap-2 font-display text-lg font-bold">
             <Bot className="h-5 w-5 text-agri-500" />
-            Ask MANDISETU (Grounded Chat & Voice Q&A)
+            Ask MANDISETU (Grounded Chat &amp; Voice Q&amp;A)
           </h2>
-          <AiEstimateBadge showDisclaimer={false} />
+          <div className="flex items-center gap-2">
+            {messages.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setMessages([])}
+                className="inline-flex items-center gap-1 rounded-xl border border-agri-500/25 px-3 py-1.5 text-xs font-bold hover:bg-rose-500/10"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Clear History
+              </button>
+            )}
+            <AiEstimateBadge showDisclaimer={false} />
+          </div>
         </div>
 
         <div className="max-h-72 space-y-3 overflow-y-auto rounded-2xl bg-agri-500/5 p-4">
