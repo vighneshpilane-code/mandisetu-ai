@@ -10,6 +10,11 @@ const ServerEnvSchema = z.object({
   FIREBASE_PROJECT_ID: z.string().optional().default(''),
   FIREBASE_CLIENT_EMAIL: z.string().optional().default(''),
   FIREBASE_PRIVATE_KEY: z.string().optional().default(''),
+  TWILIO_ACCOUNT_SID: z.string().optional().default(''),
+  TWILIO_AUTH_TOKEN: z.string().optional().default(''),
+  TWILIO_VERIFY_SID: z.string().optional().default(''),
+  MSG91_AUTH_KEY: z.string().optional().default(''),
+  MSG91_TEMPLATE_ID: z.string().optional().default(''),
   NEXT_PUBLIC_DEMO_OTP_ENABLED: z.string().optional().default('true'),
 });
 
@@ -33,6 +38,11 @@ export function getServerEnv(): ServerEnv {
     FIREBASE_PROJECT_ID: runtimeEnv['FIREBASE_PROJECT_ID'],
     FIREBASE_CLIENT_EMAIL: runtimeEnv['FIREBASE_CLIENT_EMAIL'],
     FIREBASE_PRIVATE_KEY: runtimeEnv['FIREBASE_PRIVATE_KEY'],
+    TWILIO_ACCOUNT_SID: runtimeEnv['TWILIO_ACCOUNT_SID'],
+    TWILIO_AUTH_TOKEN: runtimeEnv['TWILIO_AUTH_TOKEN'],
+    TWILIO_VERIFY_SID: runtimeEnv['TWILIO_VERIFY_SID'],
+    MSG91_AUTH_KEY: runtimeEnv['MSG91_AUTH_KEY'],
+    MSG91_TEMPLATE_ID: runtimeEnv['MSG91_TEMPLATE_ID'],
     NEXT_PUBLIC_DEMO_OTP_ENABLED: runtimeEnv['NEXT_PUBLIC_DEMO_OTP_ENABLED'] ?? 'true',
   });
 

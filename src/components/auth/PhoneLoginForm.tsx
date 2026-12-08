@@ -40,7 +40,7 @@ export function PhoneLoginForm() {
   const [attempts, setAttempts] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [authMode, setAuthMode] = useState<'firebase' | 'demo'>('demo');
+  const [authMode, setAuthMode] = useState<'firebase' | 'sms-otp'>('sms-otp');
   const [verifiedToken, setVerifiedToken] = useState<string>('');
 
   // Onboarding fields
@@ -81,7 +81,16 @@ export function PhoneLoginForm() {
         confirmationRef.current = await sendFirebaseOtp(auth, e164, recaptchaRef.current);
         setAuthMode('firebase');
       } else {
-        setAuthMode('demo');
+        const res = await fetch('/api/auth/otp/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone: e164 }),
+        });
+        const sendData = (await res.json()) as { error?: { message: string } };
+        if (!res.ok) {
+          throw new Error(sendData.error?.message || 'Could not send OTP.');
+        }
+        setAuthMode('sms-otp');
       }
       setNormalizedPhone(e164);
       setOtpDigits(Array(6).fill(''));
@@ -116,43 +125,65 @@ export function PhoneLoginForm() {
 
     setLoading(true);
     try {
-      let tokenOrOtp = code;
       if (authMode === 'firebase' && confirmationRef.current) {
         const cred = await confirmationRef.current.confirm(code);
-        tokenOrOtp = await cred.user.getIdToken();
-      }
-      setVerifiedToken(tokenOrOtp);
+        const idToken = await cred.user.getIdToken();
+        setVerifiedToken(idToken);
 
-      const res = await fetch('/api/auth/session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          mode: authMode,
-          idToken: authMode === 'firebase' ? tokenOrOtp : undefined,
-          otpCode: authMode === 'demo' ? code : undefined,
-          phone: normalizedPhone,
-        }),
-      });
-
-      const data = (await res.json()) as {
-        authenticated?: boolean;
-        needsOnboarding?: boolean;
-        user?: UserProfile;
-        error?: { message: string };
-      };
-
-      if (!res.ok) {
-        setAttempts((a) => a + 1);
-        throw new Error(data.error?.message || 'OTP verification failed.');
-      }
-
-      if (data.needsOnboarding) {
-        setStep('onboarding');
-      } else if (data.user) {
-        setUser(data.user);
-        setLanguage(data.user.language);
-        const nextUrl = searchParams.get('next') || '/dashboard';
-        window.location.assign(nextUrl);
+        const res = await fetch('/api/auth/session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mode: 'firebase',
+            idToken,
+            phone: normalizedPhone,
+          }),
+        });
+        const data = (await res.json()) as {
+          needsOnboarding?: boolean;
+          user?: UserProfile;
+          error?: { message: string };
+        };
+        if (!res.ok) {
+          setAttempts((a) => a + 1);
+          throw new Error(data.error?.message || 'OTP verification failed.');
+        }
+        if (data.needsOnboarding) {
+          setStep('onboarding');
+        } else if (data.user) {
+          setUser(data.user);
+          setLanguage(data.user.language);
+          const nextUrl = searchParams.get('next') || '/dashboard';
+          window.location.assign(nextUrl);
+        }
+      } else {
+        const res = await fetch('/api/auth/otp/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            phone: normalizedPhone,
+            code,
+          }),
+        });
+        const data = (await res.json()) as {
+          needsOnboarding?: boolean;
+          onboardingToken?: string;
+          user?: UserProfile;
+          error?: { message: string };
+        };
+        if (!res.ok) {
+          setAttempts((a) => a + 1);
+          throw new Error(data.error?.message || 'OTP verification failed.');
+        }
+        if (data.needsOnboarding && data.onboardingToken) {
+          setVerifiedToken(data.onboardingToken);
+          setStep('onboarding');
+        } else if (data.user) {
+          setUser(data.user);
+          setLanguage(data.user.language);
+          const nextUrl = searchParams.get('next') || '/dashboard';
+          window.location.assign(nextUrl);
+        }
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Verification failed.');
@@ -178,7 +209,7 @@ export function PhoneLoginForm() {
         body: JSON.stringify({
           mode: authMode,
           idToken: authMode === 'firebase' ? verifiedToken : undefined,
-          otpCode: authMode === 'demo' ? verifiedToken : undefined,
+          onboardingToken: authMode === 'sms-otp' ? verifiedToken : undefined,
           phone: normalizedPhone,
           profile: {
             name,
@@ -311,9 +342,9 @@ export function PhoneLoginForm() {
                 {maskPhone(normalizedPhone)}
               </span>
             </p>
-            {authMode === 'demo' && (
+            {authMode === 'sms-otp' && normalizedPhone === JUDGE_TEST_PHONE && (
               <p className="mt-1 text-xs font-semibold text-harvest-600 dark:text-harvest-300">
-                Demo OTP: {JUDGE_TEST_OTP}
+                Judge Test OTP: {JUDGE_TEST_OTP}
               </p>
             )}
           </div>

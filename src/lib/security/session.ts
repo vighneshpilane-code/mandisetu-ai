@@ -116,3 +116,51 @@ export function getSessionCookieOptions(secureCookie = false) {
     maxAge: SESSION_TTL_SECONDS,
   };
 }
+
+export interface OnboardingTokenPayload {
+  uid: string;
+  phone: string;
+  purpose: 'onboarding';
+  exp: number;
+}
+
+export async function signOnboardingToken(uid: string, phone: string): Promise<string> {
+  const keySecret = getServerEnv().SESSION_SECRET;
+  const payload: OnboardingTokenPayload = {
+    uid,
+    phone,
+    purpose: 'onboarding',
+    exp: Math.floor(Date.now() / 1000) + 600, // 10 minutes
+  };
+  const data = toBase64Url(encoder.encode(JSON.stringify(payload)));
+  const key = await getHmacKey(keySecret);
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, encoder.encode(data)));
+  return `${data}.${toBase64Url(sig)}`;
+}
+
+export async function verifyOnboardingToken(token: string): Promise<OnboardingTokenPayload | null> {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 2) return null;
+    const [data, sig] = parts;
+    if (!data || !sig) return null;
+
+    const key = await getHmacKey(getServerEnv().SESSION_SECRET);
+    const valid = await crypto.subtle.verify('HMAC', key, fromBase64Url(sig), encoder.encode(data));
+    if (!valid) return null;
+
+    const decoded = JSON.parse(
+      new TextDecoder().decode(fromBase64Url(data)),
+    ) as OnboardingTokenPayload;
+    if (
+      decoded.purpose !== 'onboarding' ||
+      !decoded.exp ||
+      decoded.exp < Math.floor(Date.now() / 1000)
+    ) {
+      return null;
+    }
+    return decoded;
+  } catch {
+    return null;
+  }
+}

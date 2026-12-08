@@ -3,7 +3,12 @@ import { z } from 'zod';
 import { handleApiError, AppError } from '@/lib/errors';
 import { checkRateLimit, getClientIdentifier } from '@/lib/security/rate-limit';
 import { sanitizeRecord } from '@/lib/security/sanitize';
-import { getSessionCookieOptions, isHttpsRequest, signSessionToken } from '@/lib/security/session';
+import {
+  getSessionCookieOptions,
+  isHttpsRequest,
+  signSessionToken,
+  verifyOnboardingToken,
+} from '@/lib/security/session';
 import {
   demoOtpAuthProvider,
   firebaseAuthProvider,
@@ -26,9 +31,10 @@ const OnboardingProfileSchema = z.object({
 });
 
 const SessionRequestSchema = z.object({
-  mode: z.enum(['firebase', 'demo']).default('demo'),
+  mode: z.enum(['firebase', 'demo', 'sms-otp']).default('demo'),
   idToken: z.string().optional(),
   otpCode: z.string().optional(),
+  onboardingToken: z.string().optional(),
   phone: z.string().optional(),
   profile: OnboardingProfileSchema.optional(),
 });
@@ -48,13 +54,39 @@ export async function POST(request: Request) {
     const rawBody = await request.json();
     const parsed = SessionRequestSchema.parse(rawBody);
 
-    const provider = parsed.mode === 'firebase' ? firebaseAuthProvider : demoOtpAuthProvider;
-    const tokenOrOtp = parsed.mode === 'firebase' ? parsed.idToken : parsed.otpCode;
-    if (!tokenOrOtp) {
-      throw new AppError('Missing verification token or OTP code', 400, 'MISSING_TOKEN');
-    }
+    let identity: {
+      uid: string;
+      phone: string;
+      authMode: 'firebase' | 'demo';
+      existingProfile?: UserProfile | null;
+    };
 
-    const identity = await provider.verifyServerToken(tokenOrOtp, parsed.phone);
+    if (parsed.mode === 'sms-otp') {
+      if (!parsed.onboardingToken) {
+        throw new AppError('Missing verified onboarding token', 400, 'MISSING_TOKEN');
+      }
+      const verifiedOnboarding = await verifyOnboardingToken(parsed.onboardingToken);
+      if (!verifiedOnboarding) {
+        throw new AppError(
+          'Onboarding token expired or invalid. Verify OTP again.',
+          401,
+          'INVALID_TOKEN',
+        );
+      }
+      identity = {
+        uid: verifiedOnboarding.uid,
+        phone: verifiedOnboarding.phone,
+        authMode: 'demo',
+        existingProfile: null,
+      };
+    } else {
+      const provider = parsed.mode === 'firebase' ? firebaseAuthProvider : demoOtpAuthProvider;
+      const tokenOrOtp = parsed.mode === 'firebase' ? parsed.idToken : parsed.otpCode;
+      if (!tokenOrOtp) {
+        throw new AppError('Missing verification token or OTP code', 400, 'MISSING_TOKEN');
+      }
+      identity = await provider.verifyServerToken(tokenOrOtp, parsed.phone);
+    }
 
     let profile: UserProfile | null = identity.existingProfile ?? null;
 

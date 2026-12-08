@@ -21,6 +21,7 @@ export default defineConfig({
         'src/lib/data/**/*.ts',
         'src/lib/ai/**/*.ts',
         'src/lib/auth/otp-helpers.ts',
+        'src/lib/auth/sms-otp.ts',
         'src/lib/security/sanitize.ts',
         'src/lib/i18n/index.ts',
       ],

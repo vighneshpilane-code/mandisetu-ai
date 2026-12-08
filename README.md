@@ -90,7 +90,11 @@ Open `http://localhost:3000`.
    - Phone: `+91 9999999999`
    - Verification Code: `123456`
 4. **SMS Billing Note:** Firebase Phone Auth provides a free Spark tier quota for testing; real production SMS volume requires upgrading to Blaze pay-as-you-go billing.
-5. **Production-Scale India SMS Note:** To comply with TRAI **DLT-registered templates** and optimize per-SMS cost in India, implement a DLT-compliant adapter (such as **MSG91** or **Twilio Verify**) behind the `AuthProvider` interface in `src/lib/auth/provider.ts`.
+5. **Production-Scale India SMS Note (Backend OTP + DLT Adapters Included):**  
+   LLMs must **never** generate or inspect OTP codes. MANDISETU provides server-side endpoints [`POST /api/auth/otp/send`](src/app/api/auth/otp/send/route.ts) and [`POST /api/auth/otp/verify`](src/app/api/auth/otp/verify/route.ts) in [`src/lib/auth/sms-otp.ts`](src/lib/auth/sms-otp.ts) featuring:
+   - `crypto.randomInt` CSPRNG 6-digit generation + salted SHA-256 hash storage (`timingSafeEqual`)
+   - 5-minute expiry, 5-attempt lockout, single-use invalidation, and per-phone + per-IP rate limiting
+   - Built-in REST adapters for **Twilio Verify** (`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VERIFY_SID`) and **MSG91 India DLT** (`MSG91_AUTH_KEY`, `MSG91_TEMPLATE_ID`) behind `AuthProvider` (`src/lib/auth/provider.ts`).
 
 ---
 

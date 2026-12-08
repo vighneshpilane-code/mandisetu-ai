@@ -1,5 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { GET as getPrices } from '@/app/api/prices/route';
+import { POST as postOtpSend } from '@/app/api/auth/otp/send/route';
+import { POST as postOtpVerify } from '@/app/api/auth/otp/verify/route';
 import { POST as postSession } from '@/app/api/auth/session/route';
 import { POST as postRecommend } from '@/app/api/ai/recommend/route';
 import { POST as postChat } from '@/app/api/ai/chat/route';
@@ -78,6 +80,53 @@ describe('API Route Handlers Integration', () => {
 
     const token = await signSessionToken(mockUser, 'demo');
     expect(token.split('.')).toHaveLength(2);
+  });
+
+  it('POST /api/auth/otp/send -> /api/auth/otp/verify -> /api/auth/session completes single-use hashed OTP flow', async () => {
+    const sendRes = await postOtpSend(
+      new Request('http://localhost/api/auth/otp/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: '+919999999999' }),
+      }),
+    );
+    expect(sendRes.status).toBe(200);
+    const sendBody = await sendRes.json();
+    expect(sendBody.sent).toBe(true);
+    expect(JSON.stringify(sendBody)).not.toContain('123456');
+
+    const verifyRes = await postOtpVerify(
+      new Request('http://localhost/api/auth/otp/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: '+919999999999', code: '123456' }),
+      }),
+    );
+    expect(verifyRes.status).toBe(200);
+    const verifyBody = await verifyRes.json();
+    expect(verifyBody.verified).toBe(true);
+    expect(verifyBody.onboardingToken).toBeTruthy();
+
+    const finishRes = await postSession(
+      new Request('http://localhost/api/auth/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode: 'sms-otp',
+          onboardingToken: verifyBody.onboardingToken,
+          profile: {
+            name: 'Ramesh Patidar',
+            role: 'farmer',
+            language: 'en',
+            state: 'Maharashtra',
+            district: 'Nashik',
+            primaryCrops: ['Onion'],
+          },
+        }),
+      }),
+    );
+    expect(finishRes.status).toBe(200);
+    expect(finishRes.headers.get('set-cookie')).toContain('mandisetu_session=');
   });
 
   it('POST /api/ai/recommend & /api/ai/chat return grounded structured advice with disclaimer', async () => {
